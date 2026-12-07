@@ -35,7 +35,7 @@ main{max-width:980px;margin:0 auto;padding:18px max(4vw,14px) 40px}
 .wrow .p{font-size:26px;text-align:center;white-space:nowrap}.wrow .p .swatch{width:30px;border-width:2px;margin:auto;border-color:var(--line)}
 .wrow .t{line-height:1.25}.wrow .j{font:600 20px Fredoka,sans-serif;color:var(--redd)}.wrow .j sup{font-size:.55em;color:var(--ink);opacity:.75}.wrow .e{font-size:15px}.wrow .z{font-family:"Noto Sans HK",sans-serif;color:var(--mute);margin-left:6px}
 .wrow button{width:52px;padding:0}
-#bList[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+#bQuizGo[aria-pressed=true],#bList[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px;overflow-x:auto;padding:4px 2px 10px}
 .chip{flex:none;border-radius:999px}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:4px 0 14px}
@@ -103,6 +103,7 @@ window.addEventListener('error',function(e){window.__gongErr((e.message||'unknow
       <button id="mLearn" aria-pressed="true">Learn: show Jyutping</button>
       <button id="mQuiz" aria-pressed="false">Challenge: hide it</button>
     </div>
+    <button id="bQuizGo" aria-pressed="false">🏆 Start quiz</button>
     <button id="bList" aria-pressed="false">📋 Word list</button>
     <label class="tg"><input type="checkbox" id="showZh"> Show characters</label>
   </div>
@@ -127,7 +128,7 @@ window.addEventListener('error',function(e){window.__gongErr((e.message||'unknow
       <p class="note" id="engineNote">Checking for speech recognition…</p>
       <p style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0"><button id="bResetScore">Reset points and streaks</button><button id="bResetWords">Reset word progress</button></p>
       <p class="note" id="resetNote"></p>
-      <p class="note">App version 2026-12-07g</p>
+      <p class="note">App version 2026-12-07h</p>
       <p class="note">Keys: <kbd>Space</kbd> speak, <kbd>H</kbd> hear it, <kbd>←</kbd> <kbd>→</kbd> back and forward.</p>
     </div>
   </div>
@@ -240,7 +241,7 @@ function go(i){
     return;
   }
   state='ask';render();
-  if(mode==='learn'&&!listOn&&!played.has(pos)){played.add(pos);const c=cur;setTimeout(()=>{if(cur===c&&state==='ask'&&!listening)say(c.zh)},250)}
+  if(mode==='learn'&&!quiz&&!listOn&&!played.has(pos)){played.add(pos);const c=cur;setTimeout(()=>{if(cur===c&&state==='ask'&&!listening)say(c.zh)},250)}
 }
 const next=()=>go(pos+1),back=()=>go(pos-1);
 let listOn=false;
@@ -253,8 +254,11 @@ function drawList(){
     return `<div class="wrow"><div class="p">${c==='Colours'?`<div class="swatch" style="background:${x[0]}"></div>`:x[0]}</div><div class="t"><span class="j">${jpHTML(x[3])}</span>${showZh?`<span class="z">${esc(x[2])}</span>`:''}<div class="e">${esc(x[1])}<span class="note">${acc}</span></div></div><button data-say="${esc(x[2])}" aria-label="Hear ${esc(x[1])}">🔊</button></div>`}).join('')).join('')+'</div>';
 }
 $('list').addEventListener('click',e=>{const b=e.target.closest('button[data-say]');if(b)say(b.dataset.say)});
-function setList(on){if(listening)return;listOn=on;$('bList').setAttribute('aria-pressed',on);$('bList').textContent=on?'🃏 Back to cards':'📋 Word list';$('list').hidden=!on;$('stage').hidden=on;$('modes').hidden=on;drawList()}
+function setList(on){if(listening)return;listOn=on;$('bList').setAttribute('aria-pressed',on);$('bList').textContent=on?'🃏 Back to cards':'📋 Word list';$('list').hidden=!on;$('stage').hidden=on;$('modes').hidden=on||quiz;$('bQuizGo').hidden=on;drawList()}
 $('bList').onclick=()=>setList(!listOn);
+let quiz=false;
+function setQuiz(on){if(listening)return;if(listOn)setList(false);quiz=on;streak=0;$('bQuizGo').setAttribute('aria-pressed',on);$('bQuizGo').textContent=on?'✖ End quiz':'🏆 Start quiz';$('modes').hidden=on;newRound()}
+$('bQuizGo').onclick=()=>setQuiz(!quiz);
 
 function picHTML(c){const multi=[...c.pic].filter(ch=>/[0-9#*\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(ch)).length>1;return c.cat==='Colours'?`<div class="swatch" style="background:${c.pic}"></div>`:`<div class="pic" aria-hidden="true"${multi?' style="font-size:min(84px,20vw)"':''}>${c.pic}</div>`}
 const micSVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1a7 7 0 0 0 6-6.9h-2z"/></svg>';
@@ -265,11 +269,11 @@ function render(fb=''){
   const answered=res.filter(Boolean).length;$('prog').style.width=cards.length?(answered/cards.length*100)+'%':'0';
   if(state==='end'){
     const m=[...missed];
-    $('cardBody').innerHTML=`<div class="done"><div class="en">Round complete!</div><div class="score">+${roundPts}</div><p>${m.length?'Practise these again:':'Nothing missed. 好嘢!'}</p><div class="miss">${m.map(c=>`<span>${c.pic.startsWith('#')?'■':c.pic} ${esc(c.en)}: <b>${esc(c.jp)}</b></span>`).join('')}</div><div class="acts" style="margin-top:16px"><button id="bBack">← Back</button><button class="primary" id="again">Play another round</button></div></div>`;
-    $('again').onclick=newRound;$('bBack').onclick=back;return;
+    $('cardBody').innerHTML=`<div class="done"><div class="en">${quiz?'Quiz complete!':'Round complete!'}</div>${quiz?`<div class="score">+${roundPts}</div>`:''}<p>${m.length?'Practise these again:':'Nothing missed. 好嘢!'}</p><div class="miss">${m.map(c=>`<span>${c.pic.startsWith('#')?'■':c.pic} ${esc(c.en)}: <b>${esc(c.jp)}</b></span>`).join('')}</div><div class="acts" style="margin-top:16px"><button id="bBack">← Back</button><button class="primary" id="again">${quiz?'Another quiz':'Another round'}</button>${quiz?'<button id="bPracBack">Back to practice</button>':''}</div></div>`;
+    $('again').onclick=newRound;$('bBack').onclick=back;if(quiz)$('bPracBack').onclick=()=>setQuiz(false);return;
   }
-  const reveal=mode==='learn'||state!=='ask';
-  $('cardBody').innerHTML=`<div class="cat">${esc(cur.lv)} · ${esc(cur.cat)} · card ${pos+1} of ${cards.length}${practice?' · practice':''}</div>
+  const reveal=state!=='ask'||(!quiz&&mode==='learn');
+  $('cardBody').innerHTML=`<div class="cat">${esc(cur.lv)} · ${esc(cur.cat)} · ${quiz?'Quiz · ':''}card ${pos+1} of ${cards.length}${practice?' · practice':''}</div>
    <div class="disc">${picHTML(cur)}</div>
    <div class="en">${esc(cur.en)}</div>
    <div class="jp ${reveal?'':'hidden'}">${reveal?jpHTML(cur.jp):'? ? ?'}</div>
@@ -277,7 +281,7 @@ function render(fb=''){
    <div class="controls">
      <div class="side"><button id="bHear">🔊 Hear it</button></div>
      <button class="mic ${listening?'on':''}" id="bMic" aria-label="Say it" ${state==='ask'?'':'disabled'}>${micSVG}</button>
-     <div class="side">${mode==='quiz'&&state==='ask'?'<button id="bHint">Hint</button>':''}</div>
+     <div class="side">${(quiz||mode==='quiz')&&state==='ask'?'<button id="bHint">Hint</button>':''}</div>
    </div>
    <div class="fb" id="fb">${fb||(state==='ask'?`<div class="note">${listening?'Listening… say it in Cantonese':'Tap the red button and say the word'}</div>`:'')}</div>
    <div class="nav"><button id="bBack" ${pos?'':'disabled'}>← Back</button><button id="bFwd">${pos===cards.length-1?'Finish →':'Forward →'}</button></div>`;
@@ -398,14 +402,14 @@ function bindNext(){$('bNext').onclick=next;$('bNext').focus()}
 function pop(){$('card').classList.remove('good');void $('card').offsetWidth;$('card').classList.add('good')}
 function win(heard){
   missed.delete(cur);res[pos]='right';state='right';
-  if(practice){render(`<div class="big g">正! Got it this time.</div><div>Heard “${esc(heard)}” · practice, no points</div>`+nextBtn);pop();bindNext();return}
+  if(practice||!quiz){render(`<div class="big g">正! ${practice?'Got it this time.':'Correct!'}</div><div>Heard “${esc(heard)}”</div>`+nextBtn);pop();bindNext();return}
   streak++;if(streak>best){best=streak;store.set('best',best)}
-  const pts=(mode==='quiz'?15:10)+Math.min(streak-1,5)*2-(tries>1?5:0);award(pts);mark(cur,true);
+  const pts=10+Math.min(streak-1,5)*2-(tries>1?5:0);award(pts);mark(cur,true);
   render(`<div class="big g">正! Correct! +${pts}</div><div>Heard “${esc(heard)}”${streak>2?` · ${streak} in a row 🔥`:''}</div>`+nextBtn);
   pop();bindNext();
 }
 function lose(heard){
-  const wasPractice=practice;
+  const wasPractice=practice||!quiz;
   missed.add(cur);res[pos]='wrong';state='wrong';
   if(!wasPractice){streak=0;mark(cur,false);
     /* bring it back at the end of the round */
