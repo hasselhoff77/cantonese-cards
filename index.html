@@ -12,7 +12,9 @@
    PICTURE: the live card itself: big picture on a yellow disc, Jyutping beneath, one huge red mic button.
    COLOUR and TYPE: lucky red #d92b2b dominant, egg-tart yellow #ffc93c support, ink #1c1412; Fredoka for Jyutping, Nunito body.
    LAYOUT: slim stats bar, deck chips, card centred and large, controls under it, tone guide and notes below. */
-:root{color-scheme:light dark;--bg:light-dark(#fff7f2,#1b0f0e);--card:light-dark(#ffffff,#2a1716);--ink:light-dark(#1c1412,#fbeee9);--mute:light-dark(#6f5a55,#c4aaa3);--red:#d92b2b;--redd:light-dark(#b81f1f,#ff5a52);--yel:#ffc93c;--ok:light-dark(#127a46,#4fd18b);--line:light-dark(#f0dcd4,#3e2522)}
+:root{color-scheme:light dark;--red:#d92b2b;--yel:#ffc93c;--bg:#fff7f2;--card:#ffffff;--ink:#1c1412;--mute:#6f5a55;--redd:#b81f1f;--ok:#127a46;--line:#f0dcd4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1b0f0e;--card:#2a1716;--ink:#fbeee9;--mute:#c4aaa3;--redd:#ff5a52;--ok:#4fd18b;--line:#3e2522}}
+:root[data-theme=dark]{--bg:#1b0f0e;--card:#2a1716;--ink:#fbeee9;--mute:#c4aaa3;--redd:#ff5a52;--ok:#4fd18b;--line:#3e2522}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -247,7 +249,7 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('button[data-say
 function setList(on){if(listening)return;listOn=on;$('bList').setAttribute('aria-pressed',on);$('bList').textContent=on?'🃏 Back to cards':'📋 Word list';$('list').hidden=!on;$('stage').hidden=on;$('modes').hidden=on;drawList()}
 $('bList').onclick=()=>setList(!listOn);
 
-function picHTML(c){const multi=[...new Intl.Segmenter().segment(c.pic)].length>1;return c.cat==='Colours'?`<div class="swatch" style="background:${c.pic}"></div>`:`<div class="pic" aria-hidden="true"${multi?' style="font-size:min(84px,20vw)"':''}>${c.pic}</div>`}
+function picHTML(c){const multi=[...c.pic].filter(ch=>/[0-9#*\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(ch)).length>1;return c.cat==='Colours'?`<div class="swatch" style="background:${c.pic}"></div>`:`<div class="pic" aria-hidden="true"${multi?' style="font-size:min(84px,20vw)"':''}>${c.pic}</div>`}
 const micSVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1a7 7 0 0 0 6-6.9h-2z"/></svg>';
 
 function render(fb=''){
@@ -300,7 +302,7 @@ function flash(msg){const f=$('fb');if(f&&state==='ask')f.innerHTML=`<div class=
 /* ---------- listening (speech recognition) ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let nativeOK=!!SR,dict=null;
-$('lang').value=store.get('lang','yue-Hant-HK');$('lang').onchange=e=>store.set('lang',e.target.value);
+$('lang').value=store.get('lang',window.chrome?'yue-Hant-HK':'zh-HK');$('lang').onchange=e=>store.set('lang',e.target.value);
 function engineNote(){
   $('engineNote').textContent=nativeOK?'Speech check: your browser\'s recogniser, set to Cantonese. Works best in Chrome or Edge.':dict?'Speech check: Claude dictation (may not be set to Cantonese, so judge for yourself if it mishears).':'No speech recognition here. Say it aloud, then mark yourself right or wrong.';
 }
