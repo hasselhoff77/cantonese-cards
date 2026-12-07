@@ -120,12 +120,14 @@ window.addEventListener('error',function(e){window.__gongErr((e.message||'unknow
       <p class="note">The number after each syllable is its tone. <b>maa1</b> (mum) and <b>maa5</b> (horse) differ only by tone, so listen closely.</p>
     </div>
     <div class="panel">
-      <h2>Speech settings</h2>
+      <h2>Settings</h2>
       <p style="margin:0 0 8px"><label>Listen as <select id="lang"><option value="yue-Hant-HK">Cantonese (yue-Hant-HK)</option><option value="zh-HK">Cantonese (zh-HK)</option></select></label></p>
       <p style="margin:0 0 8px"><label>Voice <select id="voice"></select></label></p>
       <p style="margin:0 0 8px"><label>Voice speed <select id="rate"><option value="0.7">Slow</option><option value="0.85" selected>Relaxed</option><option value="1">Normal</option></select></label></p>
       <p class="note" id="engineNote">Checking for speech recognition…</p>
-      <p class="note">App version 2026-12-07f</p>
+      <p style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0"><button id="bResetScore">Reset points and streaks</button><button id="bResetWords">Reset word progress</button></p>
+      <p class="note" id="resetNote"></p>
+      <p class="note">App version 2026-12-07g</p>
       <p class="note">Keys: <kbd>Space</kbd> speak, <kbd>H</kbd> hear it, <kbd>←</kbd> <kbd>→</kbd> back and forward.</p>
     </div>
   </div>
@@ -433,6 +435,12 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Enter'&&state!=='ask'&&!e.target.closest('button')){if(state==='end')newRound();else next()}
 });
 
+/* resets: tap twice to confirm */
+function twoTap(id,label,msg,run){const b=$(id);let armed=null;b.onclick=()=>{
+  if(!armed){b.textContent='Tap again to confirm';armed=setTimeout(()=>{armed=null;b.textContent=label},4000);return}
+  clearTimeout(armed);armed=null;b.textContent=label;run();$('resetNote').textContent=msg}}
+twoTap('bResetScore','Reset points and streaks','Points, streak and best streak are back to 0.',()=>{score=0;best=0;streak=0;roundPts=0;store.set('score',0);store.set('best',0);render()});
+twoTap('bResetWords','Reset word progress','Word progress cleared. Every card counts as new again.',()=>{store.set('cards',{});drawList()});
 drawLevels();drawChips();setMode(mode);newRound();
 })();
 </script>
