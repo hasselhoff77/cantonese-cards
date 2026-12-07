@@ -125,13 +125,13 @@ window.addEventListener('error',function(e){window.__gongErr((e.message||'unknow
       <p style="margin:0 0 8px"><label>Voice <select id="voice"></select></label></p>
       <p style="margin:0 0 8px"><label>Voice speed <select id="rate"><option value="0.7">Slow</option><option value="0.85" selected>Relaxed</option><option value="1">Normal</option></select></label></p>
       <p class="note" id="engineNote">Checking for speech recognition…</p>
-      <p class="note">App version 2026-12-07d</p>
+      <p class="note">App version 2026-12-07e</p>
       <p class="note">Keys: <kbd>Space</kbd> speak, <kbd>H</kbd> hear it, <kbd>←</kbd> <kbd>→</kbd> back and forward.</p>
     </div>
   </div>
 </main>
 <script>
-{
+(function(){'use strict';
 const LEVELS={
 Beginner:{
  "Food":[["🍎","apple","蘋果","ping4 gwo2"],["🍚","rice (cooked)","飯","faan6",["范","犯"]],["🍜","noodles","麵","min6",["面","麪"]],["🥟","dumplings","餃子","gaau2 zi2",["饺子"]],["🍵","tea","茶","caa4",["查","搽"]],["💧","water","水","seoi2"],["🥚","egg","雞蛋","gai1 daan2",["鸡蛋"]],["🍞","bread","麵包","min6 baau1",["面包"]],["🍌","banana","香蕉","hoeng1 ziu1"],["🍉","watermelon","西瓜","sai1 gwaa1"],["🥛","milk","牛奶","ngau4 naai5"],["🍊","orange","橙","caang2"],["🍇","grapes","提子","tai4 zi2"],["🍓","strawberry","士多啤梨","si6 do1 be1 lei2"],["🥭","mango","芒果","mong1 gwo2"],["🍋","lemon","檸檬","ning4 mung1",["柠檬"]],["🍗","chicken drumstick","雞髀","gai1 bei2",["鸡髀","雞脾"]],["🥩","beef","牛肉","ngau4 juk6"],["🥓","pork","豬肉","zyu1 juk6",["猪肉"]],["🥬","vegetables","菜","coi3",["蔡"]],["🍰","cake","蛋糕","daan6 gou1"],["🍬","sweets / candy","糖","tong2",["糖果","堂","塘"]],["🍦","ice cream","雪糕","syut3 gou1"],["☕","coffee","咖啡","gaa3 fe1"],["🥣","congee","粥","zuk1",["足","竹"]],["🧂","salt","鹽","jim4",["盐","嚴"]],["🍳","fried egg","煎蛋","zin1 daan2"]],
@@ -409,7 +409,7 @@ document.addEventListener('keydown',e=>{
 });
 
 drawLevels();drawChips();setMode(mode);newRound();
-}
+})();
 </script>
 </body>
 </html>
