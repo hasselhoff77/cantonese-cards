@@ -81,6 +81,10 @@ select{min-height:44px;border-radius:12px;border:2px solid var(--line);backgroun
 kbd{font:13px ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
 @media(max-width:600px){h1{font-size:26px}h1 small{display:none}.tones{grid-template-columns:repeat(3,minmax(0,1fr))}.controls{grid-template-columns:1fr 96px 1fr;gap:8px}.side button{padding:0 8px;font-size:15px}}
 </style>
+<script>
+window.__gongErr=function(msg){var b=document.getElementById('errbox');if(!b){b=document.createElement('div');b.id='errbox';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#fff3cd;color:#000;border:2px solid #d92b2b;border-radius:10px;padding:10px;font:14px/1.4 sans-serif';(document.body||document.documentElement).appendChild(b)}b.textContent='App error (please screenshot this for Claude): '+msg};
+window.addEventListener('error',function(e){window.__gongErr((e.message||'unknown')+' @ line '+(e.lineno||'?')+':'+(e.colno||'?'))});
+</script>
 </head>
 <body>
 <header>
@@ -121,6 +125,7 @@ kbd{font:13px ui-monospace,monospace;background:var(--bg);border:1px solid var(-
       <p style="margin:0 0 8px"><label>Voice <select id="voice"></select></label></p>
       <p style="margin:0 0 8px"><label>Voice speed <select id="rate"><option value="0.7">Slow</option><option value="0.85" selected>Relaxed</option><option value="1">Normal</option></select></label></p>
       <p class="note" id="engineNote">Checking for speech recognition…</p>
+      <p class="note">App version 2026-12-07c</p>
       <p class="note">Keys: <kbd>Space</kbd> speak, <kbd>H</kbd> hear it, <kbd>←</kbd> <kbd>→</kbd> back and forward.</p>
     </div>
   </div>
