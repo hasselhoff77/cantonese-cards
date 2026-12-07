@@ -128,7 +128,7 @@ window.addEventListener('error',function(e){window.__gongErr((e.message||'unknow
       <p class="note" id="engineNote">Checking for speech recognition…</p>
       <p style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0"><button id="bResetScore">Reset points and streaks</button><button id="bResetWords">Reset word progress</button></p>
       <p class="note" id="resetNote"></p>
-      <p class="note">App version 2026-12-07i</p>
+      <p class="note">App version 2026-12-07j</p>
       <p class="note">Keys: <kbd>Space</kbd> speak, <kbd>H</kbd> hear it, <kbd>←</kbd> <kbd>→</kbd> back and forward.</p>
     </div>
   </div>
@@ -303,7 +303,10 @@ function loadVoices(){
 if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 $('voice').onchange=e=>store.set('voice',e.target.value);
 $('rate').value=store.get('rate','0.85');$('rate').onchange=e=>store.set('rate',e.target.value);
+/* spoken-text overrides where a voice misreads the characters */
+const SAY={'星期一':'星期壹'};
 function say(text){
+  text=SAY[text]||text;
   const v=voices.find(v=>v.name===$('voice').value)||voices[0];
   if(v){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=+$('rate').value;speechSynthesis.speak(u);return}
   if(tts){tts.speak(text,{language:'zh-HK',rate:+$('rate').value}).catch(()=>{});return}
