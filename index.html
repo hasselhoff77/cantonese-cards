@@ -125,7 +125,7 @@ window.addEventListener('error',function(e){window.__gongErr((e.message||'unknow
       <p style="margin:0 0 8px"><label>Voice <select id="voice"></select></label></p>
       <p style="margin:0 0 8px"><label>Voice speed <select id="rate"><option value="0.7">Slow</option><option value="0.85" selected>Relaxed</option><option value="1">Normal</option></select></label></p>
       <p class="note" id="engineNote">Checking for speech recognition…</p>
-      <p class="note">App version 2026-12-07e</p>
+      <p class="note">App version 2026-12-07f</p>
       <p class="note">Keys: <kbd>Space</kbd> speak, <kbd>H</kbd> hear it, <kbd>←</kbd> <kbd>→</kbd> back and forward.</p>
     </div>
   </div>
@@ -306,6 +306,7 @@ function flash(msg){const f=$('fb');if(f&&state==='ask')f.innerHTML=`<div class=
 
 /* ---------- listening (speech recognition) ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let nativeOK=!!SR,dict=null;
 $('lang').value=store.get('lang',window.chrome?'yue-Hant-HK':'zh-HK');$('lang').onchange=e=>store.set('lang',e.target.value);
 function engineNote(){
@@ -318,26 +319,50 @@ if(window.claude&&claude.use){
   claude.use('tts').then(t=>{tts=t}).catch(()=>{});
 }
 
+let activeRec=null;
 function listen(){
+  if(listening&&activeRec){try{activeRec.stop()}catch(e){}return}
   if(listening||state!=='ask')return;
   if('speechSynthesis' in window)speechSynthesis.cancel();if(tts)tts.stop();
   if(nativeOK)return listenNative();
   if(dict)return listenDict();
   selfGrade('');
 }
-function setListening(on){listening=on;const b=$('bMic');if(b)b.classList.toggle('on',on);if(on)flash('Listening… say it in Cantonese')}
+function setListening(on){listening=on;const b=$('bMic');if(b)b.classList.toggle('on',on)}
 function listenNative(){
-  const r=new SR();r.lang=$('lang').value;r.maxAlternatives=5;r.interimResults=false;r.continuous=false;
-  let got=false;
-  r.onresult=e=>{got=true;const alts=[...e.results[0]].map(a=>a.transcript);judge(alts)};
-  r.onerror=e=>{
-    setListening(false);
-    if(e.error==='not-allowed'||e.error==='service-not-allowed'){nativeOK=false;engineNote();if(dict){flash('Microphone blocked here, switching to Claude dictation. Tap the mic again.')}else selfGrade('')}
-    else if(e.error==='no-speech')flash('I didn\'t hear anything. Tap the mic and try again.');
-    else flash('Speech error: '+e.error+'. Try again.');
+  const r=new SR();r.lang=$('lang').value;r.interimResults=true;r.continuous=false;
+  try{r.maxAlternatives=5}catch(e){}
+  let done=false,heard=[],timer=null;
+  const finish=()=>{
+    if(done)return;done=true;clearTimeout(timer);activeRec=null;setListening(false);
+    if(heard.length&&heard[0].trim())judge(heard);
+    else if(state==='ask')flash(IOS?'I didn\'t hear anything. Check that Dictation is on (Settings → General → Keyboard → Enable Dictation) and that Safari can use the microphone, then tap the mic and speak straight away.':'I didn\'t hear anything. Tap the mic and try again.');
   };
-  r.onend=()=>{setListening(false);if(!got&&listening===false&&state==='ask'){}};
-  try{r.start();setListening(true)}catch(err){setListening(false);nativeOK=false;engineNote();selfGrade('')}
+  r.onstart=()=>flash('Listening… say it now (tap the mic again when you\'ve finished)');
+  r.onspeechstart=()=>flash('Hearing you…');
+  r.onresult=e=>{
+    const res=e.results[e.results.length-1];
+    heard=[];for(let i=0;i<res.length;i++)heard.push(res[i].transcript);
+    if(heard[0])flash('Heard: '+heard[0]);
+    if(res.isFinal){try{r.stop()}catch(err){}finish()}
+  };
+  r.onerror=e=>{
+    done=true;clearTimeout(timer);activeRec=null;setListening(false);
+    const tips={
+      'not-allowed':IOS?'The microphone is blocked. On the iPad go to Settings → Safari → Microphone and choose Ask or Allow, then reload this page.':'The microphone is blocked for this page. Allow it in the browser and try again.',
+      'service-not-allowed':IOS?'Speech recognition is switched off. On the iPad turn on Settings → General → Keyboard → Enable Dictation.':'Speech recognition isn\'t allowed here.',
+      'language-not-supported':'This device can\'t listen in that language. Try the other "Listen as" option in Speech settings.',
+      'no-speech':'I didn\'t hear anything. Tap the mic and speak straight away.',
+      'audio-capture':'No microphone was found.',
+      'network':'Speech recognition needs an internet connection.'
+    };
+    if((e.error==='not-allowed'||e.error==='service-not-allowed')&&!IOS){nativeOK=false;engineNote();if(dict){flash('Microphone blocked here, switching to Claude dictation. Tap the mic again.');return}}
+    if(e.error==='aborted')return;
+    flash(tips[e.error]||('Speech error: '+e.error+'. Try again.'));
+  };
+  r.onend=finish;
+  try{r.start();activeRec=r;setListening(true);timer=setTimeout(()=>{try{r.stop()}catch(e){}},8000)}
+  catch(err){setListening(false);nativeOK=false;engineNote();selfGrade('')}
 }
 function listenDict(){
   let heard='',finished=false;
