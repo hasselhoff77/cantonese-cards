@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gong! Cantonese Cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&family=Noto+Sans+HK:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, encouraging, like a Hong Kong street-market game stall.
+   IDEA: a red lucky flashcard held up at a dai pai dong, yellow egg-tart disc behind the picture.
+   PICTURE: the live card itself: big picture on a yellow disc, Jyutping beneath, one huge red mic button.
+   COLOUR and TYPE: lucky red #d92b2b dominant, egg-tart yellow #ffc93c support, ink #1c1412; Fredoka for Jyutping, Nunito body.
+   LAYOUT: slim stats bar, deck chips, card centred and large, controls under it, tone guide and notes below. */
+:root{color-scheme:light dark;--bg:light-dark(#fff7f2,#1b0f0e);--card:light-dark(#ffffff,#2a1716);--ink:light-dark(#1c1412,#fbeee9);--mute:light-dark(#6f5a55,#c4aaa3);--red:#d92b2b;--redd:light-dark(#b81f1f,#ff5a52);--yel:#ffc93c;--ok:light-dark(#127a46,#4fd18b);--line:light-dark(#f0dcd4,#3e2522)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:0 16px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+header{background:var(--red);color:#fff;padding:14px max(5vw,16px);display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+h1{font:600 30px/1.05 Fredoka,sans-serif;margin:0}
+h1 small{font:500 15px Nunito,sans-serif;opacity:.85;margin-left:8px}
+.stats{display:flex;gap:18px;flex-wrap:wrap}
+.stat{text-align:center;line-height:1.1}.stat b{display:block;font:600 24px Fredoka,sans-serif}.stat span{font-size:13px;opacity:.9}
+main{max-width:980px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+.seg.lv{display:inline-flex;margin-bottom:10px}.lv button{font:600 17px Fredoka,sans-serif;padding:0 20px}
+.nav{display:flex;justify-content:space-between;gap:10px;max-width:520px;margin:14px auto 0}.nav button{min-width:120px}.nav button:disabled{opacity:.4;cursor:default}
+.wl h2{font:600 20px Fredoka,sans-serif;margin:14px 0 6px}.wl h2:first-child{margin-top:0}
+.wrow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.wrow .p{font-size:26px;text-align:center;white-space:nowrap}.wrow .p .swatch{width:30px;border-width:2px;margin:auto;border-color:var(--line)}
+.wrow .t{line-height:1.25}.wrow .j{font:600 20px Fredoka,sans-serif;color:var(--redd)}.wrow .j sup{font-size:.55em;color:var(--ink);opacity:.75}.wrow .e{font-size:15px}.wrow .z{font-family:"Noto Sans HK",sans-serif;color:var(--mute);margin-left:6px}
+.wrow button{width:52px;padding:0}
+#bList[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;overflow-x:auto;padding:4px 2px 10px}
+.chip{flex:none;border-radius:999px}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:4px 0 14px}
+.seg{display:flex;gap:0;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 2px var(--line)}
+.seg button{border-radius:0;box-shadow:none;background:transparent}.seg button[aria-pressed=true]{background:var(--yel);color:#1c1412}
+label.tg{display:flex;gap:8px;align-items:center;font-size:15px}
+label.tg input{width:20px;height:20px;accent-color:var(--red)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.card{position:relative;background:var(--card);border-radius:28px;padding:26px 20px 22px;text-align:center;box-shadow:0 2px 0 var(--line),0 18px 40px -22px rgba(120,20,20,.45);border:3px solid var(--red)}
+.card.good{animation:pop .45s ease}.card.bad{animation:shake .4s ease}
+@keyframes pop{40%{transform:scale(1.035)}}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){.card.good,.card.bad{animation:none}}
+.prog{position:absolute;left:20px;right:20px;top:12px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--red);transition:width .3s}
+.cat{font-size:13px;color:var(--mute);margin-top:6px}
+.disc{width:min(240px,58vw);aspect-ratio:1;margin:8px auto 10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,var(--yel) 60%,#f0a81e);display:grid;place-items:center;box-shadow:inset 0 -10px 0 rgba(0,0,0,.08)}
+.pic{font-size:min(130px,32vw);line-height:1;filter:drop-shadow(0 6px 4px rgba(0,0,0,.18))}
+.swatch{width:62%;aspect-ratio:1;border-radius:50%;border:4px solid #fff}
+.en{font:600 26px/1.1 Fredoka,sans-serif;margin:2px 0 4px}
+.jp{font:600 clamp(34px,8vw,52px)/1.05 Fredoka,sans-serif;color:var(--redd);letter-spacing:.01em;min-height:1.1em}
+.jp sup{font-size:.5em;vertical-align:.7em;margin-left:1px;color:var(--ink);opacity:.75}
+.jp.hidden{color:var(--mute);font-size:28px;letter-spacing:.3em}
+.zh{font:500 24px 'Noto Sans HK',sans-serif;color:var(--mute);min-height:1.2em}
+.controls{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;max-width:520px;margin:18px auto 0}
+.mic{width:96px;height:96px;border-radius:50%;background:var(--red);color:#fff;box-shadow:0 6px 0 #8e1616;font:600 15px Fredoka,sans-serif;display:grid;place-items:center;padding:0}
+.mic svg{width:38px;height:38px}
+.mic.on{background:#ff3b3b;animation:pulse 1s infinite}@keyframes pulse{50%{box-shadow:0 6px 0 #8e1616,0 0 0 14px rgba(217,43,43,.25)}}
+.mic:disabled{opacity:.45;cursor:not-allowed}
+.side{display:flex;flex-direction:column;gap:8px}
+.fb{min-height:64px;margin-top:16px;font-size:17px}
+.fb .big{font:600 22px Fredoka,sans-serif}.fb .g{color:var(--ok)}.fb .b{color:var(--redd)}
+.fb .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.primary{background:var(--ink);color:var(--bg);box-shadow:none}
+.note{font-size:14px;color:var(--mute);margin-top:6px}
+.panel{background:var(--card);border-radius:20px;padding:16px 18px;box-shadow:inset 0 0 0 2px var(--line)}
+.panel h2{font:600 20px Fredoka,sans-serif;margin:0 0 8px}
+.tones{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;text-align:center;font-size:14px}
+.tones b{display:block;font:600 22px Fredoka,sans-serif;color:var(--redd)}
+.tones svg{width:100%;height:34px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:16px}
+select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 10px;font-size:16px;max-width:100%}
+.done{padding:20px 0}.done .score{font:600 52px Fredoka,sans-serif;color:var(--redd)}
+.miss{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.miss span{background:var(--bg);border-radius:10px;padding:4px 10px}
+kbd{font:13px ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+@media(max-width:600px){h1{font-size:26px}h1 small{display:none}.tones{grid-template-columns:repeat(3,minmax(0,1fr))}.controls{grid-template-columns:1fr 96px 1fr;gap:8px}.side button{padding:0 8px;font-size:15px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Gong! 講 <small>Cantonese picture cards</small></h1>
+  <div class="stats" aria-live="polite">
+    <div class="stat"><b id="sScore">0</b><span>points</span></div>
+    <div class="stat"><b id="sStreak">0</b><span>streak</span></div>
+    <div class="stat"><b id="sBest">0</b><span>best streak</span></div>
+  </div>
+</header>
+<main>
+  <div class="seg lv" id="levels" role="group" aria-label="Level"></div>
+  <div class="chips" id="chips" role="group" aria-label="Deck"></div>
+  <div class="row">
+    <div class="seg" id="modes" role="group" aria-label="Mode">
+      <button id="mLearn" aria-pressed="true">Learn: show Jyutping</button>
+      <button id="mQuiz" aria-pressed="false">Challenge: hide it</button>
+    </div>
+    <button id="bList" aria-pressed="false">📋 Word list</button>
+    <label class="tg"><input type="checkbox" id="showZh"> Show characters</label>
+  </div>
+  <section class="panel" id="list" hidden></section>
+  <div class="stage" id="stage">
+    <section class="card" id="card" aria-live="polite">
+      <div class="prog"><i id="prog" style="width:0"></i></div>
+      <div id="cardBody"></div>
+    </section>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h2>The six tones</h2>
+      <div class="tones" id="tones"></div>
+      <p class="note">The number after each syllable is its tone. <b>maa1</b> (mum) and <b>maa5</b> (horse) differ only by tone, so listen closely.</p>
+    </div>
+    <div class="panel">
+      <h2>Speech settings</h2>
+      <p style="margin:0 0 8px"><label>Listen as <select id="lang"><option value="yue-Hant-HK">Cantonese (yue-Hant-HK)</option><option value="zh-HK">Cantonese (zh-HK)</option></select></label></p>
+      <p style="margin:0 0 8px"><label>Voice <select id="voice"></select></label></p>
+      <p style="margin:0 0 8px"><label>Voice speed <select id="rate"><option value="0.7">Slow</option><option value="0.85" selected>Relaxed</option><option value="1">Normal</option></select></label></p>
+      <p class="note" id="engineNote">Checking for speech recognition…</p>
+      <p class="note">Keys: <kbd>Space</kbd> speak, <kbd>H</kbd> hear it, <kbd>←</kbd> <kbd>→</kbd> back and forward.</p>
+    </div>
+  </div>
+</main>
+<script>
+{
+const LEVELS={
+Beginner:{
+ "Food":[["🍎","apple","蘋果","ping4 gwo2"],["🍚","rice (cooked)","飯","faan6",["范","犯"]],["🍜","noodles","麵","min6",["面","麪"]],["🥟","dumplings","餃子","gaau2 zi2",["饺子"]],["🍵","tea","茶","caa4",["查","搽"]],["💧","water","水","seoi2"],["🥚","egg","雞蛋","gai1 daan2",["鸡蛋"]],["🍞","bread","麵包","min6 baau1",["面包"]],["🍌","banana","香蕉","hoeng1 ziu1"],["🍉","watermelon","西瓜","sai1 gwaa1"],["🥛","milk","牛奶","ngau4 naai5"],["🍊","orange","橙","caang2"],["🍇","grapes","提子","tai4 zi2"],["🍓","strawberry","士多啤梨","si6 do1 be1 lei2"],["🥭","mango","芒果","mong1 gwo2"],["🍋","lemon","檸檬","ning4 mung1",["柠檬"]],["🍗","chicken drumstick","雞髀","gai1 bei2",["鸡髀","雞脾"]],["🥩","beef","牛肉","ngau4 juk6"],["🥓","pork","豬肉","zyu1 juk6",["猪肉"]],["🥬","vegetables","菜","coi3",["蔡"]],["🍰","cake","蛋糕","daan6 gou1"],["🍬","sweets / candy","糖","tong2",["糖果","堂","塘"]],["🍦","ice cream","雪糕","syut3 gou1"],["☕","coffee","咖啡","gaa3 fe1"],["🥣","congee","粥","zuk1",["足","竹"]],["🧂","salt","鹽","jim4",["盐","嚴"]],["🍳","fried egg","煎蛋","zin1 daan2"]],
+ "Numbers":[["1️⃣","one","一","jat1",["1","壹","日"]],["2️⃣","two","二","ji6",["2","貳","易","義","兩"]],["3️⃣","three","三","saam1",["3","衫","叁"]],["4️⃣","four","四","sei3",["4","肆"]],["5️⃣","five","五","ng5",["5","午","伍","唔"]],["6️⃣","six","六","luk6",["6","陸","綠"]],["7️⃣","seven","七","cat1",["7","柒","漆"]],["8️⃣","eight","八","baat3",["8","捌"]],["9️⃣","nine","九","gau2",["9","狗","久","玖"]],["🔟","ten","十","sap6",["10","拾","實"]],["0️⃣","zero","零","ling4",["0","〇","玲"]],["1️⃣1️⃣","eleven","十一","sap6 jat1",["11"]],["1️⃣2️⃣","twelve","十二","sap6 ji6",["12"]],["2️⃣0️⃣","twenty","二十","ji6 sap6",["20","廿"]],["💯","one hundred","一百","jat1 baak3",["100","百"]]],
+ "Family":[["👩","mum","媽媽","maa4 maa1",["妈妈","嗎嗎"]],["👨","dad","爸爸","baa4 baa1",["爸"]],["👦","older brother","哥哥","go4 go1"],["👧","older sister","姐姐","ze4 ze1",["姊姊","遮遮"]],["🧒","younger brother","弟弟","dai4 dai2"],["👶","baby","嬰兒","jing1 ji4",["婴儿","BB","bb"]],["👴","grandpa (dad's dad)","爺爺","je4 je2",["爷爷"]],["👵","grandma (dad's mum)","嫲嫲","maa4 maa4",["麻麻","嬤嬤"]],["👪","family","屋企人","uk1 kei2 jan4"],["👫","friend","朋友","pang4 jau5"],["🤵","husband","老公","lou5 gung1"],["👰","wife","老婆","lou5 po4"],["👧","younger sister","妹妹","mui4 mui2"],["🧑‍🏫","teacher","老師","lou5 si1",["老师"]],["🙋","I / me","我","ngo5",["哦","餓"]],["👉","you","你","nei5",["妳","尼","呢"]],["👈","he / she","佢","keoi5",["渠","佢哋"]],["👨‍👩‍👧","we / us","我哋","ngo5 dei6",["我地","我們"]],["👴","grandpa (mum's dad)","公公","gung4 gung1"],["👵","grandma (mum's mum)","婆婆","po4 po2"],["🧔","uncle (mum's brother)","舅父","kau5 fu2",["舅舅"]],["👩","aunt (mum's sister)","姨媽","ji4 maa1",["姨姨"]],["👨","uncle (dad's younger brother)","叔叔","suk1 suk1",["叔"]],["👩‍🦰","aunt (dad's sister)","姑媽","gu1 maa1",["姑姐"]],["🙋‍♀️","auntie (any woman your parents' age)","阿姨","aa3 ji1"]],
+ "Animals":[["🐶","dog","狗","gau2",["九","9","嚿"]],["🐱","cat","貓","maau1",["猫","貓貓"]],["🐟","fish","魚","jyu2",["鱼","雨"]],["🐦","bird","雀仔","zoek3 zai2"],["🐴","horse","馬","maa5",["马","碼","媽"]],["🐮","cow","牛","ngau4"],["🐷","pig","豬","zyu1",["猪","朱","珠"]],["🐔","chicken","雞","gai1",["鸡","街"]],["🐯","tiger","老虎","lou5 fu2"],["🐵","monkey","馬騮","maa5 lau1",["马骝","馬留"]],["🐘","elephant","大象","daai6 zoeng6"],["🐭","mouse","老鼠","lou5 syu2"],["🐰","rabbit","兔仔","tou3 zai2"],["🐍","snake","蛇","se4",["舍"]],["🐑","sheep","羊","joeng4",["楊","陽"]],["🦆","duck","鴨","aap3",["鸭","押"]],["🐼","panda","熊貓","hung4 maau1",["熊猫"]],["🦋","butterfly","蝴蝶","wu4 dip2"],["🐢","turtle","龜","gwai1",["龟","歸","烏龜"]],["🐻","bear","熊","hung4",["紅","洪"]],["🦁","lion","獅子","si1 zi2",["狮子"]],["🐉","dragon","龍","lung4",["龙","窿"]]],
+ "Colours":[["#e53935","red","紅色","hung4 sik1",["红色"]],["#1e66d0","blue","藍色","laam4 sik1",["蓝色"]],["#2e9e4f","green","綠色","luk6 sik1",["绿色"]],["#ffd21f","yellow","黃色","wong4 sik1",["黄色"]],["#111111","black","黑色","hak1 sik1"],["#ffffff","white","白色","baak6 sik1"],["#ff8a1f","orange","橙色","caang2 sik1"],["#ff8fc2","pink","粉紅色","fan2 hung4 sik1",["粉红色"]],["#8e44ad","purple","紫色","zi2 sik1"],["#7b4a26","brown","啡色","fe1 sik1"],["#9aa0a6","grey","灰色","fui1 sik1"]],
+ "Greetings":[["👋","hello","你好","nei5 hou2"],["🙏","thank you (for a gift)","多謝","do1 ze6",["多谢"]],["🙋","thanks / excuse me (for a service)","唔該","m4 goi1",["唔该","吾該"]],["🌅","good morning","早晨","zou2 san4"],["🚪","goodbye","再見","zoi3 gin3",["再见","拜拜","bye bye","Bye bye"]],["👍","good / great","好","hou2",["號","毫"]],["🌃","good night","早唞","zou2 tau2",["早抖","早晨"]],["😀","How are you?","你好嗎","nei5 hou2 maa3",["你好吗","你好嘛"]],["🙂","I'm fine","幾好","gei2 hou2",["几好"]],["🎉","congratulations","恭喜","gung1 hei2"],["🧧","Happy New Year","新年快樂","san1 nin4 faai3 lok6",["新年快乐"]],["🎂","Happy birthday","生日快樂","saang1 jat6 faai3 lok6",["生日快乐"]],["👌","OK, sure","好呀","hou2 aa3",["好啊","好"]],["🆗","no problem","冇問題","mou5 man6 tai4",["無問題","没问题"]]],
+ "Body":[["👁️","eye","眼","ngaan5",["眼睛","雁"]],["👂","ear","耳仔","ji5 zai2"],["👃","nose","鼻哥","bei6 go1",["鼻"]],["👄","mouth","口","hau2",["口部","厚","後"]],["🦷","tooth","牙","ngaa4",["牙齒","芽"]],["✋","hand","手","sau2",["首","守"]],["🦶","foot","腳","goek3",["脚"]],["💇","hair","頭髮","tau4 faat3",["头发"]],["🙆","head","頭","tau4",["头","投"]],["❤️","heart","心","sam1",["深","心臟"]]],
+ "Clothes":[["👕","T-shirt","T恤","ti1 seot1",["t恤","T-shirt","tee"]],["👖","trousers","褲","fu3",["裤","富","庫"]],["👗","dress / skirt","裙","kwan4",["群"]],["👟","shoes","鞋","haai4",["孩"]],["🧦","socks","襪","mat6",["袜","物"]],["🧢","hat / cap","帽","mou2",["帽子","冒"]],["👓","glasses","眼鏡","ngaan5 geng2",["眼镜"]],["🧥","coat","褸","lau1",["樓","嘍"]],["🎒","school bag","書包","syu1 baau1",["书包"]]],
+ "Home":[["🛏️","bed","床","cong4",["牀"]],["🪑","chair","櫈","dang3",["凳","櫈仔"]],["🚪","door","門","mun4",["门","們"]],["🪟","window","窗","coeng1",["窗口","窗戶"]],["📺","television","電視","din6 si6",["电视"]],["📱","mobile phone","手機","sau2 gei1",["手机"]],["💻","computer","電腦","din6 nou5",["电脑"]],["📚","book","書","syu1",["书","輸"]],["🖊️","pen","筆","bat1",["笔"]],["🔑","key","鎖匙","so2 si4",["锁匙"]]],
+ "Nature":[["☀️","sun","太陽","taai3 joeng4",["太阳"]],["🌙","moon","月光","jyut6 gwong1"],["⭐","star","星星","sing1 sing1"],["☁️","cloud","雲","wan4",["云"]],["🌧️","rain","雨","jyu5",["語","羽"]],["🌳","tree","樹","syu6",["树","薯"]],["🌸","flower","花","faa1",["化"]],["⛰️","mountain","山","saan1",["三","衫"]],["🌊","sea","海","hoi2",["開"]],["🔥","fire","火","fo2",["伙","夥"]],["❄️","snow","雪","syut3",["說"]]],
+ "Transport":[["🚌","bus","巴士","baa1 si2"],["🚕","taxi","的士","dik1 si2"],["🚗","car","車","ce1",["车","奢"]],["🚲","bicycle","單車","daan1 ce1",["单车"]],["✈️","aeroplane","飛機","fei1 gei1",["飞机"]],["🚢","ship / boat","船","syun4",["旋"]],["🚆","train","火車","fo2 ce1",["火车"]],["🚋","tram","電車","din6 ce1",["电车"]]],
+ "Easy phrases":[["🤷","I don't know","唔知","m4 zi1"],["🙅","No / it isn't","唔係","m4 hai6",["唔系"]],["🙆","Yes / it is","係","hai6",["系"]],["🙇","Sorry","對唔住","deoi3 m4 zyu6",["对唔住","對不起"]],["😋","Delicious!","好好食","hou2 hou2 sik6"],["❤️","I love you","我愛你","ngo5 oi3 nei5",["我爱你"]],["🙌","Never mind / it's OK","唔緊要","m4 gan2 jiu3",["唔紧要"]],["😵","I don't understand","我唔明","ngo5 m4 ming4"],["🏷️","My name is…","我叫","ngo5 giu3"],["🍻","Cheers!","飲勝","jam2 sing3",["饮胜"]],["🌟","So clever!","好叻","hou2 lek1",["好叻呀"]],["✅","OK / can do","得","dak1",["德"]],["⛔","can't / not OK","唔得","m4 dak1"],["🈶","have","有","jau5",["友","又"]],["🈚","don't have","冇","mou5",["無","冇呀"]],["❔","What?","乜嘢","mat1 je5",["咩嘢","乜野","咩"]],["🧍","Who?","邊個","bin1 go3",["边个"]],["📍","Where?","邊度","bin1 dou6",["边度"]],["❓","Why?","點解","dim2 gaai2",["点解"]],["🛠️","How?","點樣","dim2 joeng2",["点样"]]]
+},
+Intermediate:{
+ "Actions":[["🍽️","eat","食","sik6",["食嘢","蝕"]],["🥤","drink","飲","jam2",["飲嘢","饮"]],["😴","sleep","瞓覺","fan3 gaau3",["訓覺","瞓"]],["🚶","walk","行","haang4",["行路"]],["🏃","run","跑步","paau2 bou6",["跑"]],["👀","look / watch","睇","tai2",["睇吓","體","梯"]],["📖","study","讀書","duk6 syu1",["读书"]],["✍️","write","寫字","se2 zi6",["写字"]],["🛒","buy things","買嘢","maai5 je5",["買","买"]],["🗣️","speak","講","gong2",["講嘢","讲","港"]],["🎤","sing","唱歌","coeng3 go1"],["🏊","swim","游水","jau4 seoi2",["遊水","游泳"]],["🧑‍🍳","cook","煮飯","zyu2 faan6",["煮饭"]],["🧹","tidy the house","執屋","zap1 uk1"],["🚿","take a shower","沖涼","cung1 loeng4",["冲凉"]],["💼","go to work","返工","faan1 gung1"],["🏡","go home","返屋企","faan1 uk1 kei2"],["🎮","play video games","打機","daa2 gei1",["打机"]],["📞","make a phone call","打電話","daa2 din6 waa2",["打电话"]],["🛋️","rest","休息","jau1 sik1"],["😂","laugh / smile","笑","siu3",["少"]],["😭","cry","喊","haam3",["咸"]],["🤔","think","諗","nam2",["諗吓","腍"]],["🚗","drive","揸車","zaa1 ce1",["揸车","渣車"]],["🧑‍🎓","go to school","返學","faan1 hok6",["返学"]],["💃","dance","跳舞","tiu3 mou5"]],
+ "Places":[["🏠","home","屋企","uk1 kei2"],["🏫","school","學校","hok6 haau6",["学校"]],["🏥","hospital","醫院","ji1 jyun2",["医院"]],["🍴","restaurant","餐廳","caan1 teng1",["餐厅"]],["🏦","bank","銀行","ngan4 hong4",["银行"]],["🏪","convenience store","便利店","bin6 lei6 dim3"],["🚇","MTR station","地鐵站","dei6 tit3 zaam6",["地铁站"]],["🏖️","beach","海灘","hoi2 taan1",["海滩"]],["🏢","office","寫字樓","se2 zi6 lau4",["写字楼"]],["✈️","airport","機場","gei1 coeng4",["机场"]],["🚻","toilet","洗手間","sai2 sau2 gaan1",["洗手间"]],["🏬","shopping mall","商場","soeng1 coeng4",["商场"]],["🏞️","park","公園","gung1 jyun2",["公园"]],["⛪","church","教堂","gaau3 tong4"],["🏨","hotel","酒店","zau2 dim3"],["🛕","temple","廟","miu2",["庙","廟宇"]],["☕","cha chaan teng (café)","茶餐廳","caa4 caan1 teng1",["茶餐厅"]],["🚏","bus stop","巴士站","baa1 si2 zaam6"],["🛒","supermarket","超市","ciu1 si5",["超級市場"]],["🥬","wet market","街市","gaai1 si5"]],
+ "Phrases":[["🍚❓","Have you eaten?","食咗飯未呀","sik6 zo2 faan6 mei6 aa3",["食咗飯未","食左飯未"]],["💰❓","How much is it?","幾多錢","gei2 do1 cin2",["几多钱"]],["🐢","Please speak slower","講慢啲","gong2 maan6 di1",["講慢D","讲慢啲","講慢的"]],["🕐❓","What time is it?","幾點呀","gei2 dim2 aa3",["幾點","几点"]],["🚻❓","Where's the toilet?","洗手間喺邊度","sai2 sau2 gaan1 hai2 bin1 dou6",["洗手間喺邊","洗手间喺边度"]],["⏳","Wait a moment","等陣","dang2 zan6",["等阵","等一陣"]],["👆","I want this one","我要呢個","ngo5 jiu3 ni1 go3",["我要呢个","我要尼個"]],["🧾","The bill, please","埋單","maai4 daan1",["埋单","買單"]],["🇬🇧","Can you speak English?","你識唔識講英文","nei5 sik1 m4 sik1 gong2 jing1 man2",["你识唔识讲英文"]],["🇭🇰","I'm learning Cantonese","我學緊廣東話","ngo5 hok6 gan2 gwong2 dung1 waa2",["我学紧广东话"]],["🪪","What's your name?","你叫咩名","nei5 giu3 me1 meng2",["你叫乜嘢名","你叫咩名呀"]]],
+ "Time & weather":[["☀️","today","今日","gam1 jat6"],["🌙","tonight","今晚","gam1 maan5"],["⏩","tomorrow","聽日","ting1 jat6",["明日","听日"]],["⏪","yesterday","琴日","kam4 jat6",["尋日","寻日","噚日"]],["⏰","now","而家","ji4 gaa1",["依家","宜家"]],["🕗","in the morning","朝早","ziu1 zou2"],["🌆","at night","夜晚","je6 maan5"],["🥵","It's hot","好熱","hou2 jit6",["好热","熱"]],["🥶","It's cold","好凍","hou2 dung3",["好冻","凍"]],["🌧️","It's raining","落雨","lok6 jyu5"],["📅","Monday","星期一","sing1 kei4 jat1"],["🗓️","Sunday","星期日","sing1 kei4 jat6"],["📆","this week","今個禮拜","gam1 go3 lai5 baai3",["今个礼拜"]],["🎆","next year","出年","ceot1 nin2"],["🕰️","last year","舊年","gau6 nin2",["旧年"]],["🕛","noon / early afternoon","晏晝","aan3 zau3",["晏昼"]],["⌚","one hour","一個鐘","jat1 go3 zung1",["一个钟"]],["⏱️","one minute","一分鐘","jat1 fan1 zung1",["一分钟"]],["🌬️","very windy","好大風","hou2 daai6 fung1",["好大风"]]],
+ "Shopping":[["💵","money","錢","cin2",["钱","前"]],["💳","credit card","信用卡","seon3 jung6 kaat1"],["🪙","ten dollars","十蚊","sap6 man1",["10蚊","十文"]],["💸","It's expensive","好貴","hou2 gwai3",["好贵"]],["🏷️","It's cheap","好平","hou2 peng4"],["🎁","discount","打折","daa2 zip3"],["🛍️","go shopping","行街","haang4 gaai1"],["🧾","receipt","收據","sau1 geoi3",["收据"]],["🎫","Octopus card","八達通","baat3 daat6 tung1",["八达通"]],["🪙","small change (coins)","散紙","saan2 zi2",["散纸"]]],
+ "Dim sum":[["🦐","har gow (shrimp dumpling)","蝦餃","haa1 gaau2",["虾饺"]],["🥟","siu mai","燒賣","siu1 maai2",["烧卖"]],["🥯","char siu bao","叉燒包","caa1 siu1 baau1",["叉烧包"]],["🥢","chopsticks","筷子","faai3 zi2"],["🥄","spoon","匙羹","ci4 gang1"],["🫖","yum cha (dim sum outing)","飲茶","jam2 caa4",["饮茶"]],["🥧","egg tart","蛋撻","daan6 taat1",["蛋挞"]],["🧋","milk tea","奶茶","naai5 caa4"],["🍋","lemon tea","檸檬茶","ning4 mung1 caa4",["柠檬茶"]],["🍜","wonton noodles","雲吞麵","wan4 tan1 min6",["云吞面"]],["🌶️","spicy","辣","laat6",["好辣"]],["🍭","sweet","甜","tim4",["好甜"]],["🧊","cold drink","凍飲","dung3 jam2",["冻饮"]],["🍛","fried rice","炒飯","caau2 faan6",["炒饭"]]],
+ "Describing":[["🐋","big","大","daai6",["好大"]],["🐜","small","細","sai3",["细","好細"]],["🦒","tall","高","gou1",["好高"]],["🐿️","short (height)","矮","ai2",["好矮"]],["⚡","fast","快","faai3",["好快"]],["🐌","slow","慢","maan6",["好慢"]],["🆕","new","新","san1",["身"]],["📻","old (things)","舊","gau6",["旧"]],["😊","happy","開心","hoi1 sam1",["开心"]],["😢","sad / unhappy","唔開心","m4 hoi1 sam1",["唔开心"]],["🥱","really tired","好攰","hou2 gui6",["好癐","好累"]],["🤒","sick (got ill)","病咗","beng6 zo2",["病左"]],["🍽️","hungry","肚餓","tou5 ngo6",["肚饿"]],["😠","angry","嬲","nau1",["好嬲"]],["💖","pretty / good-looking","靚","leng3",["好靚","靓"]],["📢","noisy","嘈","cou4",["好嘈"]]],
+ "Directions":[["⬅️","left","左邊","zo2 bin1",["左边"]],["➡️","right","右邊","jau6 bin1",["右边"]],["⬆️","go straight","直行","zik6 haang4"],["↩️","turn back","返轉頭","faan1 zyun3 tau4",["返转头"]],["📌","here","呢度","ni1 dou6",["尼度"]],["👉","there","嗰度","go2 dou6",["果度"]],["🏃","very near","好近","hou2 kan5"],["🗺️","very far","好遠","hou2 jyun5",["好远"]],["⬇️","get off (a vehicle)","落車","lok6 ce1",["落车"]],["🚌","get on (a vehicle)","上車","soeng5 ce1",["上车"]],["🚐","Getting off! (on a minibus)","有落","jau5 lok6",["有落呀"]],["🚇","take the MTR","搭地鐵","daap3 dei6 tit3",["搭地铁"]],["🧭","How do I get there?","點去","dim2 heoi3",["点去"]]],
+ "Work & school":[["👨‍💼","boss","老闆","lou5 baan2",["老板"]],["🧑‍💻","colleague","同事","tung4 si6"],["🏢","company","公司","gung1 si1"],["📒","homework","功課","gung1 fo3",["功课"]],["📝","exam","考試","haau2 si5",["考试"]],["🧑‍🎓","student","學生","hok6 saang1",["学生"]],["🧑‍⚕️","doctor","醫生","ji1 sang1",["医生"]],["💼","job / work","工作","gung1 zok3"],["🕔","finish work","放工","fong3 gung1"],["🎒","finish school","放學","fong3 hok6",["放学"]],["🗣️","have a meeting","開會","hoi1 wui2",["开会"]],["🏖️","on holiday / day off","放假","fong3 gaa3"],["💰","salary","人工","jan4 gung1"]],
+ "Health":[["🤧","have a cold","感冒","gam2 mou6"],["🤒","have a fever","發燒","faat3 siu1",["发烧"]],["🤕","headache","頭痛","tau4 tung3",["头痛"]],["😖","stomach ache","肚痛","tou5 tung3"],["💊","medicine","藥","joek6",["药","約"]],["😷","cough","咳","kat1",["咳嗽"]],["🩺","see a doctor","睇醫生","tai2 ji1 sang1",["睇医生"]],["🚑","ambulance","白車","baak6 ce1",["白车"]],["🆘","Help!","救命","gau3 meng6"],["💪","healthy","健康","gin6 hong1"],["🥱","sleepy","眼瞓","ngaan5 fan3",["眼訓"]]],
+ "Hobbies & sport":[["⚽","play football","踢波","tek3 bo1"],["🏀","play basketball","打籃球","daa2 laam4 kau4",["打篮球"]],["🏸","play badminton","打羽毛球","daa2 jyu5 mou4 kau4"],["🥾","go hiking","行山","haang4 saan1"],["🎬","watch a film","睇戲","tai2 hei3",["睇戏"]],["🎧","listen to music","聽歌","teng1 go1",["听歌"]],["📷","take photos","影相","jing2 soeng2"],["🧳","go travelling","去旅行","heoi3 leoi5 hang4"],["🎤","sing karaoke","唱K","coeng3 kei1",["唱k","唱卡"]],["🀄","play mahjong","打麻雀","daa2 maa4 zoek2"],["🏋️","do exercise","做運動","zou6 wan6 dung6",["做运动"]],["📖","read a book","睇書","tai2 syu1",["睇书"]]],
+ "Kitchen":[["🍚","bowl","碗","wun2",["腕"]],["🍽️","plate / dish","碟","dip2",["碟仔"]],["🔪","knife","刀","dou1",["都"]],["🍴","fork","叉","caa1",["差","叉子"]],["🥤","cup / glass","杯","bui1",["杯子","背"]],["🧊","fridge","雪櫃","syut3 gwai6",["雪柜"]],["🍳","wok","鑊","wok6",["镬"]],["🧄","garlic","蒜頭","syun3 tau4",["蒜头"]],["🍄","mushroom","冬菇","dung1 gu1"],["🌽","sweetcorn","粟米","suk1 mai5"],["🍅","tomato","番茄","faan1 ke2"],["🥔","potato","薯仔","syu4 zai2"],["🥕","carrot","甘筍","gam1 seon2",["甘笋"]]],
+ "Restaurant":[["👥","How many people?","幾多位","gei2 do1 wai2",["几多位"]],["📋","menu","餐牌","caan1 paai2"],["🙋","order food","叫嘢食","giu3 je5 sik6",["叫野食"]],["🥡","takeaway","外賣","ngoi6 maai6",["外卖"]],["🍽️","eat in (here)","喺度食","hai2 dou6 sik6",["係度食"]],["💧","a glass of water","一杯水","jat1 bui1 seoi2"],["🥢","another pair of chopsticks","加多對筷子","gaa1 do1 deoi3 faai3 zi2",["加多对筷子"]],["😌","I'm full","好飽","hou2 baau2",["好饱"]],["🚫","no MSG","走味精","zau2 mei6 zing1"],["🧊","no ice","走冰","zau2 bing1"],["🍬","less sweet","少甜","siu2 tim4"]],
+ "Questions":[["🔢","How many? / How much?","幾多","gei2 do1",["几多"]],["🕰️","When?","幾時","gei2 si4",["几时"]],["🤞","Is it OK? / Can I?","得唔得","dak1 m4 dak1"],["🤲","Do you have…?","有冇","jau5 mou5",["有無","有冇呀"]],["🤷","maybe","可能","ho2 nang4"],["💯","of course","梗係","gang2 hai6",["梗系"]],["🧐","Really?","真係","zan1 hai6",["真系","真係呀"]],["😮","Is that so?","係咩","hai6 me1",["系咩"]]],
+ "Feelings":[["😨","scared","驚","geng1",["惊","好驚"]],["😳","embarrassed","尷尬","gaam1 gaai3",["尴尬"]],["😤","annoyed","好煩","hou2 faan4",["好烦"]],["🥰","like","鍾意","zung1 ji3",["鐘意","钟意","中意"]],["😒","don't like","唔鍾意","m4 zung1 ji3",["唔鐘意","唔中意"]],["😌","very comfortable","好舒服","hou2 syu1 fuk6"],["😰","nervous","緊張","gan2 zoeng1",["紧张"]],["🥳","very excited","好興奮","hou2 hing1 fan5",["好兴奋"]],["😥","worried","擔心","daam1 sam1",["担心"]],["😑","so bored","好悶","hou2 mun6",["好闷"]]],
+ "Travel":[["🛂","passport","護照","wu6 ziu3",["护照"]],["🧳","luggage","行李","hang4 lei5"],["🎟️","ticket","飛","fei1",["飞","非"]],["🗺️","map","地圖","dei6 tou4",["地图"]],["🏨","check in (hotel)","入住","jap6 zyu6"],["😵‍💫","get lost","蕩失路","dong6 sat1 lou6",["荡失路"]],["🧍‍♂️","queue up","排隊","paai4 deoi2",["排队"]],["🛫","flight","航班","hong4 baan1"],["🎰","Macau","澳門","ou3 mun2",["澳门"]],["🏯","sightseeing","觀光","gun1 gwong1",["观光"]]],
+ "Seasons":[["🌸","spring","春天","ceon1 tin1"],["🌞","summer","夏天","haa6 tin1"],["🍂","autumn","秋天","cau1 tin1"],["⛄","winter","冬天","dung1 tin1"],["🌀","typhoon","打風","daa2 fung1",["打风"]],["⛈️","thunder","行雷","haang4 leoi4"],["💦","very humid","好濕","hou2 sap1",["好湿"]],["🌤️","nice weather","好天","hou2 tin1"]],
+ "Meeting people":[["🤝","Nice to meet you","好高興識到你","hou2 gou1 hing3 sik1 dou2 nei5"],["🌍","Where are you from?","你係邊度人","nei5 hai6 bin1 dou6 jan4"],["🏙️","I live in Hong Kong","我住喺香港","ngo5 zyu6 hai2 hoeng1 gong2"],["🎂","How old are you?","你幾多歲","nei5 gei2 do1 seoi3"],["💼","What work do you do?","你做邊行","nei5 zou6 bin1 hong4"],["📱","What's your phone number?","你電話幾多號","nei5 din6 waa2 gei2 do1 hou6"],["👋","Long time no see","好耐冇見","hou2 noi6 mou5 gin3"],["😊","How have you been lately?","你最近點呀","nei5 zeoi3 gan6 dim2 aa3",["你最近點"]],["👍","Not bad","都幾好","dou1 gei2 hou2"],["🙏","Thanks for your help","多謝你幫手","do1 ze6 nei5 bong1 sau2"],["🤗","You're welcome","唔使客氣","m4 sai2 haak3 hei3",["唔駛客氣"]],["🌅","See you tomorrow","聽日見","ting1 jat6 gin3"],["🔜","See you later","遲啲見","ci4 di1 gin3",["遲D見"]],["💬","I speak a little Cantonese","我識講少少廣東話","ngo5 sik1 gong2 siu2 siu2 gwong2 dung1 waa2"]],
+ "Eating out":[["🍽️","Let's go eat","去食飯啦","heoi3 sik6 faan6 laa1",["去食飯"]],["🫖","Let's go yum cha","去飲茶啦","heoi3 jam2 caa4 laa1",["去飲茶"]],["👥","Table for two, please","唔該兩位","m4 goi1 loeng5 wai2"],["📋","Menu, please","唔該俾個餐牌我","m4 goi1 bei2 go3 caan1 paai2 ngo5",["唔該畀個餐牌我"]],["🤔","What do you recommend?","有咩好介紹","jau5 me1 hou2 gaai3 siu6"],["🐄","I don't eat beef","我唔食牛肉","ngo5 m4 sik6 ngau4 juk6"],["🌶️","Not spicy, please","唔要辣","m4 jiu3 laat6"],["😋","This is delicious","呢個好好食","ni1 go3 hou2 hou2 sik6"],["🍚","One more bowl of rice","加多碗飯","gaa1 do1 wun2 faan6"],["🍋","I want an iced lemon tea","我要凍檸茶","ngo5 jiu3 dung3 ning4 caa4"],["🍵","More tea, please","唔該加茶","m4 goi1 gaa1 caa4"],["🥡","To take away, please","唔該攞走","m4 goi1 lo2 zau2"],["🧾","The bill, please (polite)","唔該埋單","m4 goi1 maai4 daan1"],["😌","I'm full now","我食飽喇","ngo5 sik6 baau2 laa3",["我食飽啦"]]],
+ "Shopping phrases":[["💰","How much is this?","呢個幾多錢","ni1 go3 gei2 do1 cin2"],["💸","Too expensive","太貴喇","taai3 gwai3 laa3",["太貴啦","太貴"]],["🏷️","Can it be cheaper?","平啲得唔得","peng4 di1 dak1 m4 dak1"],["👀","I'm just looking","我睇吓先","ngo5 tai2 haa5 sin1",["我睇下先"]],["📏","Is there a bigger one?","有冇大啲嘅","jau5 mou5 daai6 di1 ge3"],["🎨","Is there another colour?","有冇第二隻色","jau5 mou5 dai6 ji6 zek3 sik1"],["✅","I'll take this one then","就要呢個啦","zau6 jiu3 ni1 go3 laa1"],["💳","Can I pay by card?","可唔可以碌卡","ho2 m4 ho2 ji5 luk1 kaat1"],["🎫","Can I use Octopus?","可唔可以用八達通","ho2 m4 ho2 ji5 jung6 baat3 daat6 tung1"],["🛍️","Do you need a bag?","使唔使膠袋","sai2 m4 sai2 gaau1 doi2"],["🙅","No bag, thanks","唔使膠袋","m4 sai2 gaau1 doi2"],["🕙","What time do you close?","你哋幾點收舖","nei5 dei6 gei2 dim2 sau1 pou3"]],
+ "Getting around":[["🚇","Where is the MTR station?","地鐵站喺邊度","dei6 tit3 zaam6 hai2 bin1 dou6"],["🚕","To the airport, please","唔該去機場","m4 goi1 heoi3 gei1 coeng4"],["🛑","Stop just ahead, please","唔該前面停","m4 goi1 cin4 min6 ting4"],["⏱️","How long does it take?","要幾耐","jiu3 gei2 noi6"],["📍","Is it far?","遠唔遠","jyun5 m4 jyun5"],["🚶","Can I walk there?","行唔行得到","haang4 m4 haang4 dak1 dou3"],["🚌","Which bus goes to Central?","搭幾號巴士去中環","daap3 gei2 hou6 baa1 si2 heoi3 zung1 waan4"],["😵‍💫","I'm lost","我蕩失路","ngo5 dong6 sat1 lou6"],["↩️","Turn left at the corner","轉角轉左","zyun3 gok3 zyun3 zo2"],["➡️","Turn right","轉右","zyun3 jau6"],["🏁","We're here!","到喇","dou3 laa3",["到啦"]],["⏩","Hurry up","快啲啦","faai3 di1 laa1",["快啲"]],["🐢","Slow down","慢啲","maan6 di1"]],
+ "Everyday phrases":[["⏰","I'm late","我遲到喇","ngo5 ci4 dou3 laa3",["我遲到啦"]],["🚪","I'm going out","我出去喇","ngo5 ceot1 heoi3 laa3",["我出去啦"]],["🏠","I'm home!","我返嚟喇","ngo5 faan1 lai4 laa3",["我返嚟啦","我返來喇"]],["😴","I'm going to bed","我去瞓喇","ngo5 heoi3 fan3 laa3",["我去瞓啦"]],["🍽️","Time to eat!","食飯喇","sik6 faan6 laa3",["食飯啦"]],["🥱","I'm so tired","我好攰","ngo5 hou2 gui6"],["🍜","I'm hungry","我肚餓","ngo5 tou5 ngo6"],["🥤","I'm thirsty","我口渴","ngo5 hau2 hot3"],["🚽","I'd like to go to the toilet","我想去洗手間","ngo5 soeng2 heoi3 sai2 sau2 gaan1"],["🙋","Can you help me?","你可唔可以幫我","nei5 ho2 m4 ho2 ji5 bong1 ngo5"],["🔁","Please say it again","唔該講多次","m4 goi1 gong2 do1 ci3"],["❓","What does this mean?","呢個係咩意思","ni1 go3 hai6 me1 ji3 si1"],["🗣️","How do you say this in Cantonese?","呢個廣東話點講","ni1 go3 gwong2 dung1 waa2 dim2 gong2"],["✍️","Can you write it down?","可唔可以寫低","ho2 m4 ho2 ji5 se2 dai1"]],
+ "Opinions":[["🥰","I really like it","我好鍾意","ngo5 hou2 zung1 ji3",["我好中意"]],["😒","I don't like it","我唔鍾意","ngo5 m4 zung1 ji3",["我唔中意"]],["🤔","I think so too","我都係噉諗","ngo5 dou1 hai6 gam2 nam2",["我都係咁諗","我都系咁諗"]],["🤷","I don't mind","冇所謂","mou5 so2 wai6"],["😄","Great! / Yay!","好嘢","hou2 je5",["好野"]],["😞","What a pity","好可惜","hou2 ho2 sik1"],["😲","Amazing!","好犀利","hou2 sai1 lei6"],["🙄","Forget it","算啦","syun3 laa1",["算數啦"]],["😆","So funny","好好笑","hou2 hou2 siu3"],["🍀","Good luck","祝你好運","zuk1 nei5 hou2 wan6"],["💪","Keep going! / You can do it!","加油","gaa1 jau4"],["😓","It's very hard","好難","hou2 naan4"],["😊","It's easy","好易","hou2 ji6"]],
+ "Making plans":[["🕐","What time shall we meet?","我哋幾點見","ngo5 dei6 gei2 dim2 gin3"],["📅","Are you free tomorrow?","你聽日得唔得閒","nei5 ting1 jat6 dak1 m4 dak1 haan4"],["😌","I'm free","我得閒","ngo5 dak1 haan4"],["😩","I'm busy","我好忙","ngo5 hou2 mong4"],["⏳","Wait for me","等埋我","dang2 maai4 ngo5"],["🏃","I'm coming right now","我即刻嚟","ngo5 zik1 hak1 lai4"],["⌚","What time is it now?","而家幾點","ji4 gaa1 gei2 dim2"],["🕒","Three o'clock","三點","saam1 dim2",["3點"]],["🕝","Half past two","兩點半","loeng5 dim2 bun3",["2點半"]],["📆","What day is it today?","今日星期幾","gam1 jat6 sing1 kei4 gei2"],["🌙","See you tonight","今晚見","gam1 maan5 gin3"],["💬","Let's chat next time","下次再傾","haa6 ci3 zoi3 king1"]],
+ "Help!":[["🚓","Call the police, quick!","快啲報警","faai3 di1 bou3 ging2"],["🚑","Call an ambulance","叫白車","giu3 baak6 ce1"],["🤕","I don't feel well","我唔舒服","ngo5 m4 syu1 fuk6"],["👛","I've lost my wallet","我唔見咗銀包","ngo5 m4 gin3 zo2 ngan4 baau1"],["🪫","My phone's out of battery","我部電話冇電","ngo5 bou6 din6 waa2 mou5 din6"],["🔌","Is there a power socket?","有冇插蘇","jau5 mou5 caap3 sou1"],["🤫","Please be quieter","唔該細聲啲","m4 goi1 sai3 seng1 di1"],["🙇","Sorry for being late","唔好意思遲到","m4 hou2 ji3 si1 ci4 dou3"],["🙋","Excuse me (to get attention)","唔好意思","m4 hou2 ji3 si1"],["🗺️","Can you show me on the map?","可唔可以喺地圖指俾我睇","ho2 m4 ho2 ji5 hai2 dei6 tou4 zi2 bei2 ngo5 tai2"],["⚠️","Be careful","小心啲","siu2 sam1 di1",["小心"]]]
+},
+Advanced:{
+ "Slang":[["✅","done / sorted","搞掂","gaau2 dim6",["搞定"]],["😎","so cool / stylish","好型","hou2 jing4"],["🤑","rich guy","有錢佬","jau5 cin2 lou2"],["🤪","silly / foolish","戇居","ngong6 geoi1",["戇居居"]],["😡","it drives me mad","激死我","gik1 sei2 ngo5"],["😱","big trouble","大鑊","daai6 wok6",["大镬"]],["🤷","whatever / anything","是但","si6 daan6",["是但啦"]],["🏆","unbeatable / awesome","冇得頂","mou5 dak1 ding2"],["😵","dead tired","攰到死","gui6 dou3 sei2"],["🤥","cheat / lie to people","呃人","ngaak1 jan4"],["🗣️","chit-chat / shoot the breeze","吹水","ceoi1 seoi2"],["🌃","late-night snack","宵夜","siu1 je2",["消夜"]],["😈","so naughty","好曳","hou2 jai5"],["😖","so annoying / mean","好衰","hou2 seoi1"],["🎮","overpowered / unfair","屈機","wat1 gei1"],["💤","take a nap","瞓晏覺","fan3 aan3 gaau3",["訓晏覺"]],["👩","housewife / auntie","師奶","si1 naai1"],["🧑","young guy","後生仔","hau6 saang1 zai2"],["🐔","clumsy (all thumbs)","雞手鴨腳","gai1 sau2 aap3 goek3"],["👀","nosy / gossip","八卦","baat3 gwaa3"],["🤐","shut up / be quiet","收聲","sau1 seng1"],["😜","No way! / Surely not","唔係掛","m4 hai6 gwaa3"],["💯","excellent!","好正","hou2 zeng3"],["🍀","luckily / so lucky","好彩","hou2 coi2"],["💥","hit a snag / fail","撞板","zong6 baan2"]],
+ "Sayings":[["🐦","kill two birds with one stone","一石二鳥","jat1 sek6 ji6 niu5"],["😐","so-so","馬馬虎虎","maa1 maa1 fu1 fu1"],["✈️","Bon voyage","一路順風","jat1 lou6 seon6 fung1"],["💪","Wishing you good health","身體健康","san1 tai2 gin6 hong1"],["🧧","Wishing you prosperity","恭喜發財","gung1 hei2 faat3 coi4"],["🌈","May all go as you wish","萬事如意","maan6 si6 jyu4 ji3"],["⭐","May your wishes come true","心想事成","sam1 soeng2 si6 sing4"],["🏘️","When in Rome, do as the Romans do","入鄉隨俗","jap6 hoeng1 ceoi4 zuk6"],["🍲","Being able to eat is a blessing","食得是福","sik6 dak1 si6 fuk1"],["🌺","Good things speak for themselves","有麝自然香","jau5 se6 zi6 jin4 hoeng1"],["💧","Remember where you came from","飲水思源","jam2 seoi2 si1 jyun4"],["🗣️","Easier said than done","講就易做就難","gong2 zau6 ji6 zou6 zau6 naan4"],["🏷️","You get what you pay for","一分錢一分貨","jat1 fan1 cin4 jat1 fan1 fo3"],["👥","Huge crowds of people","人山人海","jan4 saan1 jan4 hoi2"],["🤔","Can't make up your mind","三心兩意","saam1 sam1 loeng5 ji3"],["🛑","Give up halfway","半途而廢","bun3 tou4 ji4 fai3"],["🐢","Take your time","慢慢嚟","maan6 maan2 lai4",["慢慢來"]],["🐍","Overdo it (draw legs on a snake)","畫蛇添足","waak6 se4 tim1 zuk1"],["🐂","Talk to a brick wall","對牛彈琴","deoi3 ngau4 taan4 kam4"],["🦆","Talking past each other","雞同鴨講","gai1 tung4 aap3 gong2"],["⏳","Good things take time","好事多磨","hou2 si6 do1 mo4"],["😌","Contentment brings happiness","知足常樂","zi1 zuk1 soeng4 lok6"],["⛵","It'll all work out in the end","船到橋頭自然直","syun4 dou3 kiu4 tau4 zi6 jin4 zik6"],["📚","Learning never ends","學無止境","hok6 mou4 zi2 ging2"],["🎯","Practice makes perfect","熟能生巧","suk6 nang4 sang1 haau2"]],
+ "Work":[["🤝","job interview","面試","min6 si5"],["📄","CV / résumé","履歷","lei5 lik6"],["🚪","resign / quit","辭職","ci4 zik1"],["🦑","get fired","炒魷魚","caau2 jau4 jyu2"],["💰","pay rise","加人工","gaa1 jan4 gung1"],["📈","get promoted","升職","sing1 zik1"],["🌙","work overtime","加班","gaa1 baan1"],["👔","manager","經理","ging1 lei5"],["🧑‍💼","client / customer","客戶","haak3 wu6"],["📝","contract","合約","hap6 joek3"],["🗓️","meeting (formal)","會議","wui6 ji5"],["📊","report","報告","bou3 gou3"],["⏰","deadline","截止日期","zit6 zi2 jat6 kei4"],["✋","ask for leave","請假","ceng2 gaa3"],["🤒","sick leave","病假","beng6 gaa3"],["🏝️","annual leave","年假","nin4 gaa3"],["🔍","look for a job","搵工","wan2 gung1"],["👷","wage earner","打工仔","daa2 gung1 zai2"],["🏪","do business","做生意","zou6 saang1 ji3"],["😠","the boss (slang)","老細","lou5 sai3"],["🛌","I'm taking sick leave today","我今日請病假","ngo5 gam1 jat6 ceng2 beng6 gaa3"],["😩","My job is really tough","份工好辛苦","fan6 gung1 hou2 san1 fu2"],["🔄","I want to change jobs","我想轉工","ngo5 soeng2 zyun3 gung1"],["📤","The report is due tomorrow","聽日要交報告","ting1 jat6 jiu3 gaau1 bou3 gou3"],["👴","retire","退休","teoi3 jau1"]],
+ "Personality":[["😒","jealous","妒忌","dou3 gei6"],["😞","disappointed","失望","sat1 mong6"],["🥹","moved / touched","感動","gam2 dung6"],["😔","regret","後悔","hau6 fui3"],["🎁","a nice surprise","驚喜","ging1 hei2"],["🌧️","lonely","寂寞","zik6 mok6"],["😎","confident","自信","zi6 seon3"],["😳","shy","害羞","hoi6 sau1"],["🦥","so lazy","好懶","hou2 laan5"],["🐝","hardworking","勤力","kan4 lik6"],["🪙","stingy","孤寒","gu1 hon4"],["🎁","generous","大方","daai6 fong1"],["⏳","patient","有耐性","jau5 noi6 sing3"],["⏩","impatient","冇耐性","mou5 noi6 sing3"],["😇","good-tempered","脾氣好","pei4 hei3 hou2"],["😤","bad-tempered","脾氣差","pei4 hei3 caa1"],["🔎","careful / attentive","細心","sai3 sam1"],["🙈","careless","粗心大意","cou1 sam1 daai6 ji3"],["😂","humorous","幽默","jau1 mak6"],["🙇","very polite","好有禮貌","hou2 jau5 lai5 maau6"],["💭","I miss you so much","我好掛住你","ngo5 hou2 gwaa3 zyu6 nei5"],["🙏","I'm really grateful to you","我好感激你","ngo5 hou2 gam2 gik1 nei5"],["🌤️","Don't lose heart","唔好灰心","m4 hou2 fui1 sam1"],["🏋️","I'm under a lot of stress","壓力好大","aat3 lik6 hou2 daai6"],["🧘","Relax a bit","放鬆啲","fong3 sung1 di1"]],
+ "Health":[["🤷","shoulder","膊頭","bok3 tau4",["肩膀"]],["🔙","back (body)","背脊","bui3 zek3"],["🦵","knee","膝頭哥","sat1 tau4 go1"],["🗣️","throat","喉嚨","hau4 lung4"],["🫃","stomach","胃","wai6"],["✋","skin","皮膚","pei4 fu1"],["🩸","blood","血","hyut3"],["🦴","bone","骨","gwat1"],["😣","sore throat","喉嚨痛","hau4 lung4 tung3"],["🤧","runny nose","流鼻水","lau4 bei6 seoi2"],["😵‍💫","dizzy","頭暈","tau4 wan4"],["🥜","allergic","敏感","man5 gam2"],["🚽","diarrhoea","肚屙","tou5 o1"],["🤮","vomit","嘔","au2"],["💉","have an injection","打針","daa2 zam1"],["💊","take medicine","食藥","sik6 joek6"],["🎟️","register (at a clinic)","掛號","gwaa3 hou6"],["🏥","A&E (emergency room)","急症室","gap1 zing3 sat1"],["🩺","clinic","診所","can2 so2"],["🦷","dentist","牙醫","ngaa4 ji1"],["🧪","blood test","驗血","jim6 hyut3"],["🦶","I sprained my ankle","我扭親腳","ngo5 nau2 can1 goek3"],["🥜","I'm allergic to peanuts","我對花生敏感","ngo5 deoi3 faa1 sang1 man5 gam2"],["3️⃣","Three times a day","一日食三次","jat1 jat6 sik6 saam1 ci3"],["🛌","Get more rest","多啲休息","do1 di1 jau1 sik1"]],
+ "News & society":[["📰","news","新聞","san1 man4"],["🏛️","government","政府","zing3 fu2"],["🗳️","election","選舉","syun2 geoi2"],["📈","economy","經濟","ging1 zai3"],["🏢","property prices","樓價","lau4 gaa3"],["📉","unemployment","失業","sat1 jip6"],["🌳","environment","環境","waan4 ging2"],["🏭","pollution","污染","wu1 jim5"],["♻️","recycling","回收","wui4 sau1"],["🌡️","climate change","氣候變化","hei3 hau6 bin3 faa3"],["⚠️","accident","意外","ji3 ngoi6"],["💥","traffic accident","交通意外","gaau1 tung1 ji3 ngoi6"],["🚗","traffic jam","塞車","sak1 ce1"],["🔥","a fire (disaster)","火災","fo2 zoi1"],["👮","police","警察","ging2 caat3"],["⚖️","law","法律","faat3 leot6"],["🎓","education","教育","gaau3 juk6"],["🏥","healthcare","醫療","ji1 liu4"],["👵","ageing population","人口老化","jan4 hau2 lou5 faa3"],["🏙️","society","社會","se5 wui2"],["📺","weather report","天氣報告","tin1 hei3 bou3 gou3"],["🌀","Typhoon Signal No. 8","八號風球","baat3 hou6 fung1 kau4",["8號風球"]],["⛈️","black rainstorm","黑雨","hak1 jyu5"],["📢","protest / demonstration","示威","si6 wai1"],["✅","vote","投票","tau4 piu3"]],
+ "Technology":[["📧","email","電郵","din6 jau4"],["🌐","web page","網頁","mong5 jip6"],["💻","go online","上網","soeng5 mong5"],["🔐","password","密碼","mat6 maa5"],["🔋","charge (battery)","充電","cung1 din6"],["🔌","charge up (colloquial)","叉電","caa1 din6"],["⬇️","download","下載","haa6 zoi3"],["💿","software","軟件","jyun5 gin2"],["🖥️","screen","熒幕","jing4 mok6",["螢幕"]],["⌨️","keyboard","鍵盤","gin6 pun4"],["🖱️","computer mouse","滑鼠","waat6 syu2"],["📷","camera","相機","soeng2 gei1"],["⌨️","type (on a keyboard)","打字","daa2 zi6"],["🔍","search","搜尋","sau1 cam4"],["🤖","artificial intelligence","人工智能","jan4 gung1 zi3 nang4"],["📡","network","網絡","mong5 lok6"],["📲","social media","社交媒體","se5 gaau1 mui4 tai2"],["🎞️","video","影片","jing2 pin2"],["📵","no signal","冇訊號","mou5 seon3 hou6"],["🛠️","The machine is broken","部機壞咗","bou6 gei1 waai6 zo2"],["📴","switch off (a device)","熄機","sik1 gei1"],["🔛","switch on (a device)","開機","hoi1 gei1"],["🔄","update","更新","gang1 san1"],["🕵️","privacy","私隱","si1 jan2"],["💬","Send me a message","傳訊息俾我","cyun4 seon3 sik1 bei2 ngo5",["傳訊息畀我"]]],
+ "Money":[["🏦","bank account","銀行戶口","ngan4 hong4 wu6 hau2"],["🏧","ATM","櫃員機","gwai6 jyun4 gei1"],["💵","withdraw cash","撳錢","gam6 cin2"],["🏦","deposit money","存錢","cyun4 cin2"],["🐷","save up money","儲錢","cyu5 cin2"],["🤲","borrow money","借錢","ze3 cin2"],["↩️","pay back money","還錢","waan4 cin2"],["📈","interest (on money)","利息","lei6 sik1"],["🧾","pay tax","交稅","gaau1 seoi3"],["💴","cash","現金","jin6 gam1"],["🪙","give change","找錢","zaau2 cin2"],["🏷️","fee / charges","收費","sau1 fai3"],["🆓","free (no charge)","免費","min5 fai3"],["💼","earn money","搵錢","wan2 cin2"],["🛍️","spend money","使錢","sai2 cin2"],["🐖","save money (be thrifty)","慳錢","haan1 cin2"],["💱","exchange rate","匯率","wui6 leot2"],["🇭🇰","Hong Kong dollars","港幣","gong2 bai6",["港元"]],["💯","a hundred dollars","一百蚊","jat1 baak3 man1",["100蚊"]],["5️⃣","five dollars","五蚊","ng5 man1",["5蚊"]],["🔟","a thousand dollars","一千蚊","jat1 cin1 man1",["1000蚊"]],["📊","invest","投資","tau4 zi1"],["📉","stocks / shares","股票","gu2 piu3"],["🏠","pay the rent","交租","gaau1 zou1"],["😟","not enough money","唔夠錢","m4 gau3 cin2"]],
+ "Housing":[["🔑","rent a flat","租樓","zou1 lau2"],["🏡","buy a flat","買樓","maai5 lau2"],["🧔","landlord","業主","jip6 zyu2"],["🧳","tenant","租客","zou1 haak3"],["🏘️","housing estate","屋苑","uk1 jyun2"],["🏢","public housing","公屋","gung1 uk1"],["📦","subdivided flat","劏房","tong1 fong2"],["👋","neighbour","鄰居","leon4 geoi1"],["🛗","lift / elevator","電梯","din6 tai1"],["🪜","stairs","樓梯","lau4 tai1"],["🛋️","living room","客廳","haak3 teng1"],["🍳","kitchen","廚房","cyu4 fong2"],["🛁","bathroom","浴室","juk6 sat1",["沖涼房"]],["🛏️","bedroom","睡房","seoi6 fong2"],["❄️","air conditioning","冷氣","laang5 hei3"],["👕","do the laundry","洗衫","sai2 saam1"],["🧺","hang out the laundry","晾衫","long6 saam1"],["🍽️","wash the dishes","洗碗","sai2 wun2"],["🧹","sweep the floor","掃地","sou3 dei6"],["🧽","wipe the table","抹枱","maat3 toi2"],["🗑️","take out the rubbish","倒垃圾","dou2 laap6 saap3"],["♨️","boil water","煲水","bou1 seoi2"],["🌬️","turn on the air-con","開冷氣","hoi1 laang5 hei3"],["💡","turn off the light","熄燈","sik1 dang1"],["🚚","move house","搬屋","bun1 uk1"]],
+ "HK food":[["🍥","rice noodle roll","腸粉","coeng4 fan2"],["🐔","chicken feet (dim sum)","鳳爪","fung6 zaau2"],["🥮","turnip cake","蘿蔔糕","lo4 baak6 gou1"],["🍍","pineapple bun","菠蘿包","bo1 lo4 baau1"],["🧇","egg waffle","雞蛋仔","gai1 daan6 zai2"],["🍢","fish balls","魚蛋","jyu4 daan2"],["🦢","roast goose","燒鵝","siu1 ngo2"],["🍖","char siu rice","叉燒飯","caa1 siu1 faan6"],["🍲","claypot rice","煲仔飯","bou1 zai2 faan6"],["🫕","hotpot","火鍋","fo2 wo1"],["🔥","have hotpot","打邊爐","daa2 bin1 lou4"],["🍧","sweet soup dessert","糖水","tong4 seoi2"],["🥣","slow-cooked soup","老火湯","lou5 fo2 tong1"],["🍵","herbal tea","涼茶","loeng4 caa4"],["⬜","tofu","豆腐","dau6 fu6"],["☕","coffee with milk tea","鴛鴦","jyun1 joeng1"],["🍞","HK French toast","西多士","sai1 do1 si2"],["🍜","cart noodles","車仔麵","ce1 zai2 min6"],["🥣","imitation shark fin soup","碗仔翅","wun2 zai2 ci3"],["🤢","stinky tofu","臭豆腐","cau3 dau6 fu6"],["🍗","roast meats","燒味","siu1 mei2"],["🥟","dim sum","點心","dim2 sam1"],["♨️","steamed","蒸","zing1"],["🍤","deep-fried","炸","zaa3"],["🥘","stir-fried","炒","caau2"]],
+ "Travel":[["🎫","plane ticket","機票","gei1 piu3"],["🏨","book a room","訂房","deng6 fong2"],["🍽️","book a table","訂枱","deng6 toi2"],["🔁","return trip","來回","loi4 wui4"],["➡️","one-way","單程","daan1 cing4"],["🎟️","boarding pass","登機證","dang1 gei1 zing3"],["🧳","suitcase","行李箱","hang4 lei5 soeng1"],["🛃","cross the border","過關","gwo3 gwaan1"],["🛂","customs","海關","hoi2 gwaan1"],["🚐","minibus","小巴","siu2 baa1"],["⛴️","Star Ferry","天星小輪","tin1 sing1 siu2 leon4"],["🚡","Peak Tram","山頂纜車","saan1 deng2 laam6 ce1"],["🔀","change trains / buses","轉車","zyun3 ce1"],["🚉","platform","月台","jyut6 toi4"],["🚪","exit","出口","ceot1 hau2"],["🚶","entrance","入口","jap6 hau2"],["🌙","last train / bus","尾班車","mei5 baan1 ce1"],["🌅","first train / bus","頭班車","tau4 baan1 ce1"],["🚦","Traffic is bad today","今日好塞車","gam1 jat6 hou2 sak1 ce1"],["📸","tourist","遊客","jau4 haak3"],["🚩","tour guide","導遊","dou6 jau4"],["🗿","tourist attraction","景點","ging2 dim2"],["😪","jet lag","時差","si4 caa1"],["🛏️","I'd like to book a room","我想訂一間房","ngo5 soeng2 deng6 jat1 gaan1 fong2"],["🚌","Does this bus go to Mong Kok?","呢班車去唔去旺角","ni1 baan1 ce1 heoi3 m4 heoi3 wong6 gok3"]],
+ "Relationships":[["👦","boyfriend","男朋友","naam4 pang4 jau5"],["👧","girlfriend","女朋友","neoi5 pang4 jau5"],["💑","go out / date","拍拖","paak3 to1"],["💍","get married","結婚","git3 fan1"],["💔","get divorced","離婚","lei4 fan1"],["👋","break up","分手","fan1 sau2"],["💎","propose (marriage)","求婚","kau4 fan1"],["⛪","wedding","婚禮","fan1 lai5"],["👨‍👩‍👧‍👦","relatives","親戚","can1 cik1"],["👴","father-in-law (wife's dad)","外父","ngoi6 fu2"],["👵","mother-in-law (wife's mum)","外母","ngoi6 mou2"],["👰","daughter-in-law","新抱","san1 pou5",["心抱"]],["👫","cousin (older male)","表哥","biu2 go1"],["👶","grandchild","孫","syun1"],["🧒","kid / child","細路","sai3 lou6"],["🎒","classmate","同學","tung4 hok6"],["🤞","good friend","好朋友","hou2 pang4 jau5"],["⏳","How long have you known each other?","識咗幾耐","sik1 zo2 gei2 noi6"],["💏","We're dating","我哋拍緊拖","ngo5 dei6 paak3 gan2 to1"],["💒","She's my wife","佢係我老婆","keoi5 hai6 ngo5 lou5 po4"],["❤️","I love her / him so much","我好愛佢","ngo5 hou2 oi3 keoi5"],["🍽️","eat together","一齊食飯","jat1 cai4 sik6 faan6"],["🌹","a date","約會","joek3 wui6"]],
+ "HK culture":[["🥮","Mid-Autumn Festival","中秋節","zung1 cau1 zit3"],["🌕","mooncake","月餅","jyut6 beng2"],["🧧","Lunar New Year","農曆新年","nung4 lik6 san1 nin4"],["🧧","red packet","利是","lai6 si6",["利市"]],["🏠","New Year visiting","拜年","baai3 nin4"],["🐉","Dragon Boat Festival","端午節","dyun1 ng5 zit3"],["🍙","sticky rice dumpling","糭","zung2",["粽"]],["🚣","dragon boat","龍舟","lung4 zau1"],["🪦","Ching Ming Festival","清明節","cing1 ming4 zit3"],["🎄","Christmas","聖誕節","sing3 daan3 zit3"],["🎆","fireworks","煙花","jin1 faa1"],["🌉","Victoria Harbour","維多利亞港","wai4 do1 lei6 aa3 gong2",["維港"]],["⛰️","Victoria Peak","太平山","taai3 ping4 saan1"],["🛍️","Mong Kok","旺角","wong6 gok3"],["⭐","Tsim Sha Tsui","尖沙咀","zim1 saa1 zeoi2"],["🏬","Causeway Bay","銅鑼灣","tung4 lo4 waan1"],["🏦","Central","中環","zung1 waan4"],["✈️","Lantau Island","大嶼山","daai6 jyu4 saan1"],["🛕","Big Buddha","天壇大佛","tin1 taan4 daai6 fat6"],["🏮","night market","夜市","je6 si5"],["🎭","Temple Street","廟街","miu6 gaai1"],["🀄","mahjong parlour","麻雀館","maa4 zoek3 gun2"],["🎶","Cantonese opera","粵劇","jyut6 kek6"],["🦁","lion dance","舞獅","mou5 si1"],["🫖","traditional teahouse","茶樓","caa4 lau4"]],
+ "Discussion":[["👍","I think you're right","我覺得你講得啱","ngo5 gok3 dak1 nei5 gong2 dak1 ngaam1"],["👎","I don't agree","我唔同意","ngo5 m4 tung4 ji3"],["🤔","What do you think?","你點睇","nei5 dim2 tai2"],["😐","Honestly…","講真","gong2 zan1"],["🫡","To be honest…","老實講","lou5 sat6 gong2"],["🤨","I'm not so sure","我唔係咁肯定","ngo5 m4 hai6 gam3 hang2 ding6"],["💡","That makes sense","有道理","jau5 dou6 lei5"],["👂","I get what you mean","我明你意思","ngo5 ming4 nei5 ji3 si1"],["⚠️","The problem is…","問題係","man6 tai4 hai6"],["😊","The main thing is to be happy","最緊要係開心","zeoi3 gan2 jiu3 hai6 hoi1 sam1"],["🤷","Actually I don't know either","其實我都唔知","kei4 sat6 ngo5 dou1 m4 zi1"],["🙅","I don't think so","我諗唔會","ngo5 nam2 m4 wui5"],["👌","It should be fine","應該冇問題","jing1 goi1 mou5 man6 tai4"],["⚖️","It depends","睇情況","tai2 cing4 fong3"],["❓","Are you sure?","你肯唔肯定","nei5 hang2 m4 hang2 ding6"],["🔄","I've changed my mind","我改變咗主意","ngo5 goi2 bin3 zo2 zyu2 ji3"],["☯️","Each has its merits","各有各好","gok3 jau5 gok3 hou2"],["🧩","It's not that simple","冇咁簡單","mou5 gam3 gaan2 daan1"],["💯","I totally agree","我完全同意","ngo5 jyun4 cyun4 tung4 ji3"],["🔚","Anyway / no matter what","點都好","dim2 dou1 hou2"],["👂","What did you say?","你講咩話","nei5 gong2 me1 waa2"],["☝️","I told you so","都話咗啦","dou1 waa6 zo2 laa1"],["💡","No wonder!","唔怪得之","m4 gwaai3 dak1 zi1"],["😮","Oh, so that's how it is","原來係噉","jyun4 loi4 hai6 gam2",["原來係咁"]],["👍","I think it's pretty good","我覺得幾好","ngo5 gok3 dak1 gei2 hou2"]],
+ "Requests":[["📸","Could you take a photo for me?","可唔可以幫我影張相","ho2 m4 ho2 ji5 bong1 ngo5 jing2 zoeng1 soeng2"],["🐢","Please speak a bit slower","唔該你講慢少少","m4 goi1 nei5 gong2 maan6 siu2 siu2"],["🙏","Sorry to trouble you","麻煩你","maa4 faan4 nei5"],["🚶","Excuse me, let me through","唔該借借","m4 goi1 ze3 ze3"],["📢","I'd like to make a complaint","我想投訴","ngo5 soeng2 tau4 sou3"],["⚠️","There's a problem here","呢度有啲問題","ni1 dou6 jau5 di1 man6 tai4"],["💸","I'd like a refund","我想退錢","ngo5 soeng2 teoi3 cin2"],["🔁","Can I exchange it?","可唔可以換過個","ho2 m4 ho2 ji5 wun6 gwo3 go3"],["⏳","I've waited a long time","我等咗好耐","ngo5 dang2 zo2 hou2 noi6"],["💰","Why is it so expensive?","點解咁貴","dim2 gaai2 gam3 gwai3"],["🥶","The air-con is too cold","冷氣太凍","laang5 hei3 taai3 dung3"],["🚽","The toilet is broken","個廁所壞咗","go3 ci3 so2 waai6 zo2"],["🚕","Please call me a taxi","唔該幫我叫架的士","m4 goi1 bong1 ngo5 giu3 gaa3 dik1 si2"],["🏷️","Can you make it a bit cheaper?","可唔可以平少少","ho2 m4 ho2 ji5 peng4 siu2 siu2"],["📅","I've booked a table","我訂咗枱","ngo5 deng6 zo2 toi2"],["🪟","Can we sit by the window?","可唔可以坐窗口位","ho2 m4 ho2 ji5 co5 coeng1 hau2 wai2"],["🙏","Please give me another chance","唔該再俾我一次機會","m4 goi1 zoi3 bei2 ngo5 jat1 ci3 gei1 wui6",["唔該再畀我一次機會"]],["⏱️","Can you wait for me a moment?","你可唔可以等我一陣","nei5 ho2 m4 ho2 ji5 dang2 ngo5 jat1 zan6"],["🙇","Sorry to disturb you","唔好意思打擾晒","m4 hou2 ji3 si1 daa2 jiu2 saai3"],["👔","I'd like to speak to the manager","我想同經理講","ngo5 soeng2 tung4 ging1 lei5 gong2"],["🙅","This isn't what I ordered","呢個唔係我叫嘅","ni1 go3 m4 hai6 ngo5 giu3 ge3"],["🥶","The food has gone cold","啲嘢食凍咗","di1 je5 sik6 dung3 zo2"],["⏩","Could you be a bit quicker?","可唔可以快啲","ho2 m4 ho2 ji5 faai3 di1"],["🔊","Please turn it up","唔該開大啲聲","m4 goi1 hoi1 daai6 di1 seng1"],["🧾","Can I have a receipt?","可唔可以俾張單我","ho2 m4 ho2 ji5 bei2 zoeng1 daan1 ngo5",["可唔可以畀張單我"]]],
+ "Linking words":[["🔗","because","因為","jan1 wai6"],["➡️","so / therefore","所以","so2 ji5"],["↔️","but","但係","daan6 hai6"],["🔀","however","不過","bat1 gwo3"],["❔","if","如果","jyu4 gwo2"],["🌗","although","雖然","seoi1 jin4"],["🤷","or / perhaps","或者","waak6 ze2"],["❓","or (in questions)","定係","ding6 hai6"],["⏭️","and then","然後","jin4 hau6"],["👣","after that / next","跟住","gan1 zyu6"],["⏮️","before","之前","zi1 cin4"],["⏩","after","之後","zi1 hau6"],["✔️","already","已經","ji5 ging1"],["⏳","not yet","仲未","zung6 mei6"],["💯","definitely","一定","jat1 ding6"],["🎲","might / may","可能會","ho2 nang4 wui5"],["🔁","often","成日","seng4 jat6"],["🌗","sometimes","有時","jau5 si4"],["🚫","never (have)","從來冇","cung4 loi4 mou5"],["⚡","immediately","即刻","zik1 hak1"],["≈","almost / about the same","差唔多","caa1 m4 do1"],["📈","more and more","越嚟越","jyut6 lai4 jyut6",["越來越"]],["🛤️","all along / all the while","一路","jat1 lou6"],["💬","actually","其實","kei4 sat6"],["🏁","finally","終於","zung1 jyu1"]]
+}};
+const ALL=Object.entries(LEVELS).flatMap(([lv,d])=>Object.entries(d).flatMap(([c,a])=>a.map(x=>({pic:x[0],en:x[1],zh:x[2],jp:x[3],alts:x[4]||[],cat:c,lv}))));
+const ROUND=10;
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('gong.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('gong.'+k,JSON.stringify(v))}catch(e){}}};
+let level=store.get('level','Beginner');if(!LEVELS[level])level='Beginner';
+let deck=store.get('deck','All'),mode=store.get('mode','learn'),showZh=store.get('zh',false);
+let score=store.get('score',0),best=store.get('best',0),streak=0;
+let cards=[],res=[],pos=0,cur=null,roundPts=0,missed=new Set(),played=new Set(),state='ask',tries=0,listening=false,practice=false;
+
+/* tone guide: pitch contours on a 5-level scale */
+const T=[[1,'high flat',[5,5]],[2,'high rising',[3,5]],[3,'mid flat',[3,3]],[4,'low falling',[2,1]],[5,'low rising',[1,3]],[6,'low flat',[2,2]]];
+$('tones').innerHTML=T.map(([n,l,[a,b]])=>`<div><b>${n}</b><svg viewBox="0 0 60 34" aria-hidden="true"><line x1="8" y1="${32-a*5.5}" x2="52" y2="${32-b*5.5}" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>${l}</div>`).join('');
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* level + deck chips */
+function drawLevels(){$('levels').innerHTML=Object.keys(LEVELS).map(l=>`<button data-l="${l}" aria-pressed="${l===level}">${l}</button>`).join('')}
+$('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||listening)return;level=b.dataset.l;store.set('level',level);deck='All';store.set('deck',deck);drawLevels();drawChips();newRound()});
+function drawChips(){const cats=['All',...Object.keys(LEVELS[level])];if(!cats.includes(deck))deck='All';$('chips').innerHTML=cats.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===deck}">${esc(c)}</button>`).join('')}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||listening)return;deck=b.dataset.c;store.set('deck',deck);drawChips();newRound()});
+function setMode(m){mode=m;store.set('mode',m);$('mLearn').setAttribute('aria-pressed',m==='learn');$('mQuiz').setAttribute('aria-pressed',m==='quiz');if(state==='ask')render()}
+$('mLearn').onclick=()=>setMode('learn');$('mQuiz').onclick=()=>setMode('quiz');
+$('showZh').checked=showZh;$('showZh').onchange=e=>{showZh=e.target.checked;store.set('zh',showZh);if(state==='ask')render();drawList()};
+
+const jpHTML=jp=>jp.split(' ').map(s=>{const m=s.match(/^([a-z]+)(\d)$/);return m?`${m[1]}<sup>${m[2]}</sup>`:s}).join(' ');
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function newRound(){
+  const pool=ALL.filter(c=>c.lv===level&&(deck==='All'||c.cat===deck));
+  const stats=store.get('cards',{});
+  /* cards you miss more often come up first */
+  cards=shuffle(shuffle(pool.slice()).sort((a,b)=>weak(b,stats)-weak(a,stats)).slice(0,Math.min(ROUND,pool.length)));
+  res=[];roundPts=0;missed=new Set();played=new Set();drawList();go(0);
+}
+function weak(c,s){const r=s[c.zh];return r?(r.n-r.ok)/(r.n+1):0.5}
+function go(i){
+  if(listening)return;
+  pos=Math.max(0,Math.min(i,cards.length));cur=cards[pos]||null;tries=0;practice=false;
+  if(!cur){state='end';render();return}
+  if(res[pos]){
+    const ok=res[pos]==='right';state=res[pos];
+    render(`<div class="big ${ok?'g':'b'}">${ok?'✓ You got this one':'Missed: it\'s '+jpHTML(cur.jp)}</div><div class="acts"><button id="bPrac">🎤 Practise again</button></div>`);
+    $('bPrac').onclick=()=>{state='ask';practice=true;render()};
+    return;
+  }
+  state='ask';render();
+  if(mode==='learn'&&!listOn&&!played.has(pos)){played.add(pos);const c=cur;setTimeout(()=>{if(cur===c&&state==='ask'&&!listening)say(c.zh)},250)}
+}
+const next=()=>go(pos+1),back=()=>go(pos-1);
+let listOn=false;
+function drawList(){
+  if(!listOn)return;
+  const decks=Object.entries(LEVELS[level]).filter(([c])=>deck==='All'||c===deck);
+  const stats=store.get('cards',{});
+  $('list').innerHTML='<div class="wl">'+decks.map(([c,a])=>`<h2>${esc(c)}</h2>`+a.map((x,i)=>{
+    const r=stats[x[2]];const acc=r?` · ${r.ok}/${r.n} right`:'';
+    return `<div class="wrow"><div class="p">${c==='Colours'?`<div class="swatch" style="background:${x[0]}"></div>`:x[0]}</div><div class="t"><span class="j">${jpHTML(x[3])}</span>${showZh?`<span class="z">${esc(x[2])}</span>`:''}<div class="e">${esc(x[1])}<span class="note">${acc}</span></div></div><button data-say="${esc(x[2])}" aria-label="Hear ${esc(x[1])}">🔊</button></div>`}).join('')).join('')+'</div>';
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('button[data-say]');if(b)say(b.dataset.say)});
+function setList(on){if(listening)return;listOn=on;$('bList').setAttribute('aria-pressed',on);$('bList').textContent=on?'🃏 Back to cards':'📋 Word list';$('list').hidden=!on;$('stage').hidden=on;$('modes').hidden=on;drawList()}
+$('bList').onclick=()=>setList(!listOn);
+
+function picHTML(c){const multi=[...new Intl.Segmenter().segment(c.pic)].length>1;return c.cat==='Colours'?`<div class="swatch" style="background:${c.pic}"></div>`:`<div class="pic" aria-hidden="true"${multi?' style="font-size:min(84px,20vw)"':''}>${c.pic}</div>`}
+const micSVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1a7 7 0 0 0 6-6.9h-2z"/></svg>';
+
+function render(fb=''){
+  if(!cur&&state!=='end')return;
+  $('sScore').textContent=score;$('sStreak').textContent=streak;$('sBest').textContent=best;
+  const answered=res.filter(Boolean).length;$('prog').style.width=cards.length?(answered/cards.length*100)+'%':'0';
+  if(state==='end'){
+    const m=[...missed];
+    $('cardBody').innerHTML=`<div class="done"><div class="en">Round complete!</div><div class="score">+${roundPts}</div><p>${m.length?'Practise these again:':'Nothing missed. 好嘢!'}</p><div class="miss">${m.map(c=>`<span>${c.pic.startsWith('#')?'■':c.pic} ${esc(c.en)}: <b>${esc(c.jp)}</b></span>`).join('')}</div><div class="acts" style="margin-top:16px"><button id="bBack">← Back</button><button class="primary" id="again">Play another round</button></div></div>`;
+    $('again').onclick=newRound;$('bBack').onclick=back;return;
+  }
+  const reveal=mode==='learn'||state!=='ask';
+  $('cardBody').innerHTML=`<div class="cat">${esc(cur.lv)} · ${esc(cur.cat)} · card ${pos+1} of ${cards.length}${practice?' · practice':''}</div>
+   <div class="disc">${picHTML(cur)}</div>
+   <div class="en">${esc(cur.en)}</div>
+   <div class="jp ${reveal?'':'hidden'}">${reveal?jpHTML(cur.jp):'? ? ?'}</div>
+   <div class="zh">${reveal&&showZh?esc(cur.zh):''}</div>
+   <div class="controls">
+     <div class="side"><button id="bHear">🔊 Hear it</button></div>
+     <button class="mic ${listening?'on':''}" id="bMic" aria-label="Say it" ${state==='ask'?'':'disabled'}>${micSVG}</button>
+     <div class="side">${mode==='quiz'&&state==='ask'?'<button id="bHint">Hint</button>':''}</div>
+   </div>
+   <div class="fb" id="fb">${fb||(state==='ask'?`<div class="note">${listening?'Listening… say it in Cantonese':'Tap the red button and say the word'}</div>`:'')}</div>
+   <div class="nav"><button id="bBack" ${pos?'':'disabled'}>← Back</button><button id="bFwd">${pos===cards.length-1?'Finish →':'Forward →'}</button></div>`;
+  $('bHear').onclick=()=>say(cur.zh);
+  $('bMic').onclick=listen;
+  $('bBack').onclick=back;$('bFwd').onclick=next;
+  const h=$('bHint');if(h)h.onclick=()=>{const first=cur.jp.split(' ')[0];h.textContent='Starts: '+first.replace(/\d/,'')+'…';h.disabled=true};
+}
+
+/* ---------- speaking (text to speech) ---------- */
+let voices=[],tts=null;
+function loadVoices(){
+  if(!('speechSynthesis' in window))return;
+  voices=speechSynthesis.getVoices().filter(v=>/^(zh-HK|yue)/i.test(v.lang)||/Cantonese|粵|粤|Hong Kong/i.test(v.name));
+  const keep=store.get('voice','');
+  $('voice').innerHTML=voices.length?voices.map(v=>`<option ${v.name===keep?'selected':''}>${esc(v.name)}</option>`).join(''):'<option>No Cantonese voice on this device</option>';
+}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+$('voice').onchange=e=>store.set('voice',e.target.value);
+$('rate').value=store.get('rate','0.85');$('rate').onchange=e=>store.set('rate',e.target.value);
+function say(text){
+  const v=voices.find(v=>v.name===$('voice').value)||voices[0];
+  if(v){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=+$('rate').value;speechSynthesis.speak(u);return}
+  if(tts){tts.speak(text,{language:'zh-HK',rate:+$('rate').value}).catch(()=>{});return}
+  flash('No Cantonese voice found. Read the Jyutping instead.');
+}
+function flash(msg){const f=$('fb');if(f&&state==='ask')f.innerHTML=`<div class="note">${esc(msg)}</div>`}
+
+/* ---------- listening (speech recognition) ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let nativeOK=!!SR,dict=null;
+$('lang').value=store.get('lang','yue-Hant-HK');$('lang').onchange=e=>store.set('lang',e.target.value);
+function engineNote(){
+  $('engineNote').textContent=nativeOK?'Speech check: your browser\'s recogniser, set to Cantonese. Works best in Chrome or Edge.':dict?'Speech check: Claude dictation (may not be set to Cantonese, so judge for yourself if it mishears).':'No speech recognition here. Say it aloud, then mark yourself right or wrong.';
+}
+engineNote();
+if(location.protocol==='file:'&&nativeOK){$('engineNote').textContent+=' Opened as a file, Chrome will ask for the mic on every card. Double-click "Start Gong.bat" instead and it will remember.'}
+if(window.claude&&claude.use){
+  claude.use('dictation').then(d=>{dict=d;engineNote()}).catch(()=>{});
+  claude.use('tts').then(t=>{tts=t}).catch(()=>{});
+}
+
+function listen(){
+  if(listening||state!=='ask')return;
+  if('speechSynthesis' in window)speechSynthesis.cancel();if(tts)tts.stop();
+  if(nativeOK)return listenNative();
+  if(dict)return listenDict();
+  selfGrade('');
+}
+function setListening(on){listening=on;const b=$('bMic');if(b)b.classList.toggle('on',on);if(on)flash('Listening… say it in Cantonese')}
+function listenNative(){
+  const r=new SR();r.lang=$('lang').value;r.maxAlternatives=5;r.interimResults=false;r.continuous=false;
+  let got=false;
+  r.onresult=e=>{got=true;const alts=[...e.results[0]].map(a=>a.transcript);judge(alts)};
+  r.onerror=e=>{
+    setListening(false);
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){nativeOK=false;engineNote();if(dict){flash('Microphone blocked here, switching to Claude dictation. Tap the mic again.')}else selfGrade('')}
+    else if(e.error==='no-speech')flash('I didn\'t hear anything. Tap the mic and try again.');
+    else flash('Speech error: '+e.error+'. Try again.');
+  };
+  r.onend=()=>{setListening(false);if(!got&&listening===false&&state==='ask'){}};
+  try{r.start();setListening(true)}catch(err){setListening(false);nativeOK=false;engineNote();selfGrade('')}
+}
+function listenDict(){
+  let heard='',finished=false;
+  const finish=()=>{if(finished)return;finished=true;setListening(false);dict.stop().catch(()=>{});judge([heard.trim()])};
+  dict.onFinal(({text})=>{heard+=text+' ';finish()});
+  dict.onState(({state:s})=>{if(s==='idle'&&listening)finish()});
+  dict.start().then(()=>setListening(true)).catch(e=>{setListening(false);if(e&&e.code==='not_granted')dict=null;engineNote();selfGrade('')});
+  setTimeout(()=>{if(listening)finish()},6000);
+}
+
+const norm=s=>String(s).toLowerCase().replace(/[\s。，,.!?！？、]/g,'');
+function judge(alts){
+  tries++;
+  const heard=alts.filter(Boolean);
+  const targets=[cur.zh,...cur.alts].map(norm);
+  const close=(n,t)=>t.length>=4&&[...t].filter(ch=>n.includes(ch)).length/t.length>=0.75;
+  const ok=heard.some(h=>{const n=norm(h);return targets.some(t=>n===t||n.includes(t)||close(n,t))});
+  if(ok)return win(heard[0]);
+  const top=heard[0]||'';
+  if(tries<2){
+    $('card').classList.remove('bad');void $('card').offsetWidth;$('card').classList.add('bad');
+    flash(top?`Heard “${top}”. Not quite, try once more! (${heard.length>1?'also heard '+heard.slice(1,3).join(', '):'listen with 🔊 first'})`:'Didn\'t catch that, try once more.');
+    return;
+  }
+  lose(top);
+}
+function award(n){score+=n;roundPts+=n;store.set('score',score)}
+function mark(c,ok){const s=store.get('cards',{});const r=s[c.zh]||{n:0,ok:0};r.n++;if(ok)r.ok++;s[c.zh]=r;store.set('cards',s)}
+const nextBtn='<div class="acts"><button class="primary" id="bNext">Next →</button></div>';
+function bindNext(){$('bNext').onclick=next;$('bNext').focus()}
+function pop(){$('card').classList.remove('good');void $('card').offsetWidth;$('card').classList.add('good')}
+function win(heard){
+  missed.delete(cur);res[pos]='right';state='right';
+  if(practice){render(`<div class="big g">正! Got it this time.</div><div>Heard “${esc(heard)}” · practice, no points</div>`+nextBtn);pop();bindNext();return}
+  streak++;if(streak>best){best=streak;store.set('best',best)}
+  const pts=(mode==='quiz'?15:10)+Math.min(streak-1,5)*2-(tries>1?5:0);award(pts);mark(cur,true);
+  render(`<div class="big g">正! Correct! +${pts}</div><div>Heard “${esc(heard)}”${streak>2?` · ${streak} in a row 🔥`:''}</div>`+nextBtn);
+  pop();bindNext();
+}
+function lose(heard){
+  const wasPractice=practice;
+  missed.add(cur);res[pos]='wrong';state='wrong';
+  if(!wasPractice){streak=0;mark(cur,false);
+    /* bring it back at the end of the round */
+    if(!cards.slice(pos+1).includes(cur))cards.push(cur)}
+  render(`<div class="big b">Not yet: it's ${jpHTML(cur.jp)}</div><div>${heard?`Heard “${esc(heard)}”. `:''}Tap 🔊 Hear it and copy the tones.</div><div class="acts"><button id="bReal">I really said it right</button><button class="primary" id="bNext">Next →</button></div>`);
+  bindNext();
+  $('bReal').onclick=()=>{
+    missed.delete(cur);res[pos]='right';
+    const j=cards.lastIndexOf(cur);if(j>pos&&!res[j])cards.splice(j,1);
+    if(!wasPractice){streak=1;best=Math.max(best,1);store.set('best',best);award(5);mark(cur,true)}
+    next();
+  };
+}
+function selfGrade(heard){
+  state='self';
+  render(`<div class="big">Say it out loud, then be honest:</div><div>The answer is <b>${jpHTML(cur.jp)}</b></div><div class="acts"><button id="bGot">✓ I said it</button><button id="bMiss">✗ I missed it</button></div>`);
+  $('bGot').onclick=()=>{tries=0;win(heard||'(self-checked)')};
+  $('bMiss').onclick=()=>lose(heard);
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('select,input')||listOn)return;
+  if(e.code==='Space'&&state==='ask'){e.preventDefault();listen()}
+  else if(e.key==='h'||e.key==='H'){if(cur)say(cur.zh)}
+  else if(e.key==='ArrowLeft'){back()}
+  else if(e.key==='ArrowRight'){if(state==='end')newRound();else next()}
+  else if(e.key==='Enter'&&state!=='ask'&&!e.target.closest('button')){if(state==='end')newRound();else next()}
+});
+
+drawLevels();drawChips();setMode(mode);newRound();
+}
+</script>
+</body>
+</html>
