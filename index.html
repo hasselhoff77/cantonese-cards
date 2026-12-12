@@ -129,7 +129,7 @@ window.addEventListener('error',function(e){window.__gongErr((e.message||'unknow
       <p class="note" id="engineNote">Checking for speech recognition…</p>
       <p style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0"><button id="bResetScore">Reset points and streaks</button><button id="bResetWords">Reset word progress</button></p>
       <p class="note" id="resetNote"></p>
-      <p class="note">App version 2026-12-11c</p>
+      <p class="note">App version 2026-12-12a</p>
       <p class="note">Keys: <kbd>Space</kbd> speak, <kbd>H</kbd> hear it, <kbd>←</kbd> <kbd>→</kbd> back and forward.</p>
     </div>
   </div>
@@ -429,8 +429,9 @@ function lose(heard){
   if(!wasPractice){streak=0;mark(cur,false);
     /* bring it back at the end of the round */
     if(!cards.slice(pos+1).includes(cur))cards.push(cur)}
-  render(`<div class="big b">Not yet: it's ${jpHTML(cur.jp)}</div><div>${heard?`Heard “${esc(heard)}”. `:''}Tap 🔊 Hear it and copy the tones.</div><div class="acts"><button id="bReal">I really said it right</button><button class="primary" id="bNext">Next →</button></div>`);
+  render(`<div class="big b">Not yet: it's ${jpHTML(cur.jp)}</div><div>${heard?`Heard “${esc(heard)}”. `:''}Tap 🔊 Hear it and copy the tones.</div><div class="acts">${quiz?'':'<button id="bRetry">🎤 Try again</button>'}<button id="bReal">I really said it right</button><button class="primary" id="bNext">Next →</button></div>`);
   bindNext();
+  if(!quiz){$('bRetry').onclick=()=>{state='ask';tries=0;render()};$('bRetry').focus()}
   $('bReal').onclick=()=>{
     missed.delete(cur);res[pos]='right';
     const j=cards.lastIndexOf(cur);if(j>pos&&!res[j])cards.splice(j,1);
